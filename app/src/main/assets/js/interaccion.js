@@ -42,7 +42,9 @@ function showSel(X,Y){const I=sel.I,rows=[];
   else if(I.r)ex=`Radio <b>${fmt(I.r)}${u()}</b>`;
   else if(I.t==='Texto')ex=`“${esc(I.s)}”`;
   out.innerHTML=`<b>${esc(I.t)}</b> · capa ${esc(I.L)}${I.B?' · bloque '+esc(I.B):''}${ex?'<br>'+ex:''}`+
-    (rows.length?`<table>${rows.slice(0,400).map(r=>`<tr><td>${esc(r[0])}</td><td><b>X</b> ${fmt(r[1])}</td><td><b>Y</b> ${fmt(r[2])}</td></tr>`).join('')}</table>${rows.length>400?'<small>Se muestran 400 vértices de '+rows.length+'</small><br>':''}<button id="bCopy">Copiar coordenadas</button>`:'');
+    (rows.length?`<table>${rows.slice(0,400).map((r,k)=>`<tr data-k="${k}"><td>${esc(r[0])}</td><td><b>X</b> ${fmt(r[1])}</td><td><b>Y</b> ${fmt(r[2])}</td></tr>`).join('')}</table>${rows.length>400?'<small>Se muestran 400 vértices de '+rows.length+'</small><br>':''}<button id="bCopy">Copiar coordenadas</button>`:'');
+  const tb=out.querySelector('table');if(tb)tb.onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;const r=rows[+tr.dataset.k];if(!r)return;
+    selV=[r[1],r[2],r[0]];view.ox=r[1];view.oy=r[2];updGL();req()};
   const b=$('bCopy');if(b)b.onclick=()=>copy(rows.map(r=>`${r[0]}\t${fc(r[1])}\t${fc(r[2])}`).join('\n'),b)}
 function copy(t,b){let ok=false;try{if(window.Android&&Android.copy){Android.copy(t);ok=true}}catch{}
   const done=()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar coordenadas',1500)};

@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.3
+- Al seleccionar, los vértices se rotulan en el plano (P1, P2…) igual que en la lista; tocar una fila centra ese vértice. La parcela de ARBA rotula V1, V2…
+
 ## 1.2
 - Búsqueda de parcela en ARBA por partido-partida: lat/long para copiar, parcela dibujada sobre el plano, vértices en el sistema elegido, ir con GPS, abrir en Maps.
 - Código separado en módulos (ver ARQUITECTURA.md).

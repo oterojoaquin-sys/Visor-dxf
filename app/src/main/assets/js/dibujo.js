@@ -33,10 +33,12 @@ function draw(){
   if(mpts.length){ctx.beginPath();mpts.forEach((p,i)=>i?ctx.lineTo(sx(p[0]),sy(p[1])):ctx.moveTo(sx(p[0]),sy(p[1])));if(mpts.length>2){ctx.setLineDash([6,5]);ctx.lineTo(sx(mpts[0][0]),sy(mpts[0][1]))}ctx.stroke();ctx.setLineDash([]);
     for(const p of mpts){ctx.beginPath();ctx.arc(sx(p[0]),sy(p[1]),5,0,7);ctx.fill()}}
   if(arba&&arba.xy){ctx.strokeStyle='#ff8a00';ctx.fillStyle='rgba(255,138,0,.15)';ctx.lineWidth=2.5;ctx.beginPath();
-    for(const r of arba.xy){r.forEach((p,i)=>i?ctx.lineTo(sx(p[0]),sy(p[1])):ctx.moveTo(sx(p[0]),sy(p[1])));ctx.closePath()}ctx.fill();ctx.stroke()}
+    for(const r of arba.xy){r.forEach((p,i)=>i?ctx.lineTo(sx(p[0]),sy(p[1])):ctx.moveTo(sx(p[0]),sy(p[1])));ctx.closePath()}ctx.fill();ctx.stroke()
+    tags(arba.xy[0].slice(0,-1).map((p,i)=>[p[0],p[1],'V'+(i+1)]),'#ff8a00')}
   if(sel){ctx.strokeStyle='#ff3df5';ctx.fillStyle='#ff3df5';ctx.lineWidth=3;
     if(sel.p&&!sel.pt){const p=sel.p;ctx.beginPath();ctx.moveTo(sx(p[0]),sy(p[1]));for(let i=2;i<p.length;i+=2)ctx.lineTo(sx(p[i]),sy(p[i+1]));if(sel.z)ctx.closePath();ctx.stroke()}
     for(const r of selRows)ctx.fillRect(sx(r[1])-4,sy(r[2])-4,8,8);
+    tags(selRows.map(r=>[r[1],r[2],r[0]]),'#ff3df5');
     if(selV){ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx(selV[0]),sy(selV[1]),10,0,7);ctx.stroke()}}
   if(gps){const x=sx(gps.E),y=sy(gps.N);ctx.fillStyle='rgba(43,127,255,.18)';ctx.beginPath();ctx.arc(x,y,Math.max(gps.acc*view.k,0),0,7);ctx.fill();
     if(selV){ctx.strokeStyle='#2b7fff';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(sx(selV[0]),sy(selV[1]));ctx.stroke();ctx.setLineDash([])}
@@ -44,3 +46,13 @@ function draw(){
   ctx.strokeStyle='#ffe600';ctx.lineWidth=2;
   if(mark){const x=sx(mark[0]),y=sy(mark[1]);ctx.beginPath();ctx.moveTo(x-10,y);ctx.lineTo(x+10,y);ctx.moveTo(x,y-10);ctx.lineTo(x,y+10);ctx.stroke();ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.stroke()}
 }
+
+/* Etiquetas de vértices (P1, P2… / V1, V2…) hacia afuera de la figura, con fondo para que se lean */
+function tags(pts,col){if(!pts.length||pts.length>300)return;let cx=0,cy=0;for(const p of pts){cx+=sx(p[0]);cy+=sy(p[1])}cx/=pts.length;cy/=pts.length;
+  ctx.save();ctx.font='bold 14px "Hanken Grotesk",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=W(),h=H(),used=[];
+  for(const p of pts){const x=sx(p[0]),y=sy(p[1]);if(x<-20||y<-20||x>w+20||y>h+20)continue;
+    let dx=x-cx,dy=y-cy,l=Math.hypot(dx,dy);if(l<1){dx=1;dy=-1;l=Math.SQRT2}
+    const tx=x+dx/l*20,ty=y+dy/l*20;if(used.some(u=>Math.abs(u[0]-tx)<26&&Math.abs(u[1]-ty)<16))continue;used.push([tx,ty]);
+    const tw=ctx.measureText(p[2]).width+10;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(tx-tw/2,ty-10,tw,20,5):ctx.rect(tx-tw/2,ty-10,tw,20);ctx.fill();
+    ctx.fillStyle='#000';ctx.fillText(p[2],tx,ty+1)}
+  ctx.restore()}
