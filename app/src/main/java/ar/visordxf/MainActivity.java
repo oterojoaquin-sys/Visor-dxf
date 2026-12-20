@@ -24,6 +24,8 @@ import android.webkit.WebViewClient;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Locale;
 
 /** Visor DXF: una WebView sin publicidad que muestra el visor guardado en assets/index.html. */
@@ -186,6 +188,42 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public boolean hasPending() { return pendingData != null; }
+        /** Pedido HTTP GET solo a servicios permitidos (hoy: ARBA). Responde en window.__http(id, código, base64). */
+        @JavascriptInterface public void http(final String url, final String id) {
+            final String sid = id.replaceAll("[^A-Za-z0-9]", "");
+            new Thread(() -> {
+                int code = 0;
+                String b64 = "";
+                try {
+                    if (!url.startsWith("https://geo.arba.gov.ar/")) throw new IllegalArgumentException("host no permitido");
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(30000);
+                    c.setRequestProperty("User-Agent", "VisorDXF/1.2 (Android)");
+                    code = c.getResponseCode();
+                    InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+                    if (in != null) {
+                        ByteArrayOutputStream out = new ByteArrayOutputStream();
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        in.close();
+                        b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                    }
+                    c.disconnect();
+                } catch (Exception e) {
+                    code = 0;
+                }
+                js("window.__http&&window.__http('" + sid + "'," + code + ",'" + b64 + "')");
+            }).start();
+        }
+        /** Abre un enlace geo: o https: con la app que corresponda (Maps, navegador). */
+        @JavascriptInterface public void openUrl(final String url) {
+            if (!(url.startsWith("geo:") || url.startsWith("https://"))) return;
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+            });
+        }
         @JavascriptInterface public void startGps() { runOnUiThread(MainActivity.this::startGps); }
         @JavascriptInterface public void stopGps() { runOnUiThread(MainActivity.this::stopGps); }
         @JavascriptInterface public void copy(String t) {
