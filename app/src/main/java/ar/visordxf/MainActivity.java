@@ -1,6 +1,14 @@
 package ar.visordxf;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -16,6 +24,7 @@ import android.webkit.WebViewClient;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.Locale;
 
 /** Visor DXF: una WebView sin publicidad que muestra el visor guardado en assets/index.html. */
 public class MainActivity extends Activity {
@@ -25,6 +34,58 @@ public class MainActivity extends Activity {
     private volatile String pendingName = null;
     private volatile String pendingData = null;
     private boolean pageReady = false;
+    private static final int PERM_GPS = 2;
+    private LocationManager lm;
+    private boolean gpsWanted = false;
+    private final LocationListener gpsListener = new LocationListener() {
+        @Override public void onLocationChanged(Location l) {
+            js(String.format(Locale.US, "window.__gps&&window.__gps(%.9f,%.9f,%.1f)", l.getLatitude(), l.getLongitude(), l.getAccuracy()));
+        }
+        @Override public void onStatusChanged(String p, int s, Bundle b) { }
+        @Override public void onProviderEnabled(String p) { }
+        @Override public void onProviderDisabled(String p) {
+            if (LocationManager.GPS_PROVIDER.equals(p)) js("window.__gpsErr&&window.__gpsErr('El GPS del celular est\u00e1 apagado: activ\u00e1 la ubicaci\u00f3n.')");
+        }
+    };
+
+    private void js(String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
+
+    private void startGps() {
+        gpsWanted = true;
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, PERM_GPS);
+            return;
+        }
+        try {
+            if (lm == null) lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            lm.removeUpdates(gpsListener);
+            if (!lm.isProviderEnabled(LocationManager.GPS_PROVIDER))
+                js("window.__gpsErr&&window.__gpsErr('El GPS del celular est\u00e1 apagado: activ\u00e1 la ubicaci\u00f3n.')");
+            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0, gpsListener);
+            if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                Location last = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+                if (last != null) gpsListener.onLocationChanged(last);
+            }
+        } catch (Exception e) {
+            js("window.__gpsErr&&window.__gpsErr('No se pudo iniciar el GPS.')");
+        }
+    }
+
+    private void stopGps() {
+        gpsWanted = false;
+        if (lm != null) lm.removeUpdates(gpsListener);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req != PERM_GPS) return;
+        if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startGps();
+        else js("window.__gpsErr&&window.__gpsErr('Sin permiso de ubicaci\u00f3n no se puede usar el GPS.')");
+    }
+
+    @Override protected void onPause() { super.onPause(); if (lm != null) lm.removeUpdates(gpsListener); }
+    @Override protected void onResume() { super.onResume(); if (gpsWanted) startGps(); }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -125,6 +186,12 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public boolean hasPending() { return pendingData != null; }
+        @JavascriptInterface public void startGps() { runOnUiThread(MainActivity.this::startGps); }
+        @JavascriptInterface public void stopGps() { runOnUiThread(MainActivity.this::stopGps); }
+        @JavascriptInterface public void copy(String t) {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Coordenadas", t));
+        }
         @JavascriptInterface public String pendingName() { return pendingName; }
         @JavascriptInterface public String pendingData() {
             String d = pendingData;
