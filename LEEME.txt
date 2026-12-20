@@ -1,0 +1,33 @@
+VISOR DXF - app para Android sin publicidad
+===========================================
+
+Cómo generar el APK (una sola vez, en la PC):
+1. Instalar Android Studio (gratis): https://developer.android.com/studio
+2. Abrir Android Studio > Open > elegir esta carpeta "VisorDXF".
+   La primera vez descarga lo necesario (unos minutos).
+3. Menú Build > Build App Bundle(s) / APK(s) > Build APK(s).
+4. Al terminar, "locate" abre la carpeta con app-debug.apk
+   (app/build/outputs/apk/debug/app-debug.apk).
+
+Cómo instalarlo en el celular:
+1. Pasar app-debug.apk al celular (cable, Drive, WhatsApp a uno mismo, etc.).
+2. Tocarlo. Android va a pedir permitir "instalar apps desconocidas"
+   para la app desde la que lo abriste: aceptar.
+3. Instalar. Queda el ícono "Visor DXF".
+
+Uso:
+- Funciona sin internet.
+- Desde el administrador de archivos: tocar un .dxf > "Abrir con" > Visor DXF.
+  También se puede "Compartir" un archivo hacia Visor DXF.
+- Dentro de la app: botón "Abrir archivo".
+- Los DWG no se abren: guardarlos como DXF desde el CAD
+  o convertirlos con ODA File Converter (gratis, en la PC).
+
+Para modificar el visor: el código está en app/src/main/assets/index.html.
+
+Opción sin instalar nada en la PC (GitHub):
+1. Crear una cuenta gratis en github.com y un repositorio nuevo.
+2. Subir el contenido de esta carpeta (incluida la carpeta .github).
+3. En la pestaña "Actions" se compila solo en unos minutos.
+4. Entrar a la ejecución terminada > "Artifacts" > VisorDXF-apk:
+   se descarga un zip con app-debug.apk adentro.
