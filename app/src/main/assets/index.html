@@ -2,92 +2,260 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Visor DXF</title>
-<meta name="claude:search" content="Visor de planos DXF para el celular, sin publicidad. Se abre un archivo DXF y se navega con los dedos: arrastrar, pellizcar para hacer zoom, prender y apagar capas. Tiene herramienta para medir distancias, rumbos, perímetros y superficies tocando puntos con enganche a vértices. Similar a un visor CAD liviano tipo DWG FastView o AutoCAD mobile.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="author" content="Joaquín M. Otero · Ingeniero Agrimensor">
+<title>Visor DXF · Otero</title>
 <style>
-:root{color-scheme:light dark;--bar:light-dark(#d8d8d4,#1a1a19);--ink:light-dark(#111,#eee);--mut:light-dark(#555,#9a9a96);--pan:light-dark(#fff,#232322);--line:light-dark(#b9b9b4,#333331);--acc:#ffe600}
+:root{color-scheme:light dark;--bar:light-dark(#ececea,#0b0b0b);--ink:light-dark(#111,#f2f2f0);--mut:light-dark(#5b5b57,#9d9d98);--pan:light-dark(#fff,#1b1b1a);--pan2:light-dark(#f4f4f2,#242423);--line:light-dark(#cfcfca,#353533);--acc:#ffe600;--ok:#30a46c;--warn:#f5a524;--bad:#e5484d;--blue:#2b7fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bar);color:var(--ink);font:16px/1.4 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
-button{font:inherit;font-weight:500;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:8px;cursor:pointer}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-button[aria-pressed=true]{background:var(--acc);color:#111;border-color:#111}
+body{margin:0;background:var(--bar);color:var(--ink);font:16px/1.4 system-ui,"Roboto",sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:10px;cursor:pointer}
+button:disabled{opacity:.45}
+button.prim{background:var(--acc);color:#111;border-color:var(--acc);width:100%;min-height:50px;font-size:17px}
+button.chico{min-height:36px;padding:0 10px;font-size:14px}
+button[aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;background:var(--pan2);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#c9b400}
+input[type=range]{padding:0;accent-color:#c9b400}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+label.ck{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px;margin:0}
+h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:20px 0 6px;font-weight:700}
+.nota{color:var(--mut);font-size:14px;margin:8px 0}
+.fila{display:flex;gap:8px;align-items:flex-end}.fila>*{flex:1}
+.bts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.bts button{flex:1 1 auto}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;padding:0 6px;font-size:14px;background:var(--pan2)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#111}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--pan2);border:1px solid var(--line);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-header{display:flex;align-items:center;gap:10px;padding:8px 12px;flex-wrap:wrap}
-h1{font-size:20px;margin:0;font-weight:700;line-height:1.05}
-#fn{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-#tools{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto}
-#tools button{flex:none}
-</style>
-<header><h1>Visor DXF</h1><span id="fn">Plano de ejemplo</span></header>
-<div id="tools">
-  <button id="bOpen">Abrir archivo</button>
-  <button id="bFit">Ajustar</button>
-  <button id="bLay">Capas</button>
-  <button id="bMeas" aria-pressed="false">Medir</button>
-  <button id="bClr">Borrar medición</button>
-  <button id="bGps" aria-pressed="false">GPS</button>
-  <button id="bArba">ARBA</button>
-  <button id="bBg">Fondo claro</button>
-  <input id="file" type="file" hidden>
-</div>
-<style>
-main{position:relative;flex:1}
+
+/* inicio con la marca */
+#splash{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .4s}
+#splash img{width:min(78vw,420px)}
+#splash div{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#bdbdb8}
+#splash.fuera{opacity:0;pointer-events:none}
+
+/* encabezado */
+header{display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:#000;color:#fff}
+header svg.iso{width:30px;height:32px;flex:none;fill:#fff}
+header .tt{flex:1;display:flex;flex-direction:column;line-height:1.15}
+header h1{font-size:17px;margin:0;font-weight:800;letter-spacing:.02em}
+header h1 small{font-weight:600;color:#bdbdb8;font-size:12px;letter-spacing:.12em;margin-left:6px}
+#fn{color:#bdbdb8;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{background:#1f1f1e;color:#fff;border-color:#3a3a38}
+
+/* franja de estado de posición */
+#est{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--pan);border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+#est[hidden]{display:none}
+#estQ{color:#fff;background:#888;font-weight:800;padding:3px 9px;border-radius:6px;font-size:13px;white-space:nowrap}
+#estTx{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* plano */
+main{position:relative;flex:1;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#msg{position:absolute;left:12px;right:12px;top:12px;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px;display:none}
-#gp .bd{padding:12px;overflow-y:auto;font-size:15px}#gp select{width:100%;font:inherit;font-size:16px;min-height:44px;margin:6px 0 12px;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:8px}
-#gp .ck{display:flex;gap:10px;align-items:center;min-height:44px}#gp .ck input{width:20px;height:20px}#gp p{color:var(--mut);margin:8px 0}
-#ap .bd{padding:12px;overflow-y:auto;font-size:15px}#ap .row{display:flex;gap:8px;margin:6px 0 12px}#ap input{flex:1;font:inherit;font-size:18px;min-height:44px;padding:0 10px;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:8px}
-#ap p{color:var(--mut);margin:8px 0}#ap small{overflow-wrap:anywhere}#ap .kv{margin:10px 0;font-variant-numeric:tabular-nums}#ap .bt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#ap table{border-collapse:collapse;font-size:14px}#ap td{padding:2px 8px 2px 0;white-space:nowrap}
-#lay,#gp,#ap{position:absolute;top:0;right:0;bottom:0;width:min(320px,85%);background:var(--pan);border-left:1px solid var(--line);display:none;flex-direction:column}
-#lay.open,#gp.open,#ap.open{display:flex}
-#lay .hd,#gp .hd,#ap .hd{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
-#lay .hd button,#gp .hd button,#ap .hd button{flex:1;padding:0 6px}
-#ll{overflow-y:auto;flex:1}
-#ll label{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:44px;border-bottom:1px solid var(--line);font-size:15px}
-#ll input{width:20px;height:20px}
+#msg{position:absolute;left:12px;right:12px;top:12px;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;display:none;z-index:3}
+#fabs{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:2}
+#fabs button{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#fabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+#attr{position:absolute;left:8px;bottom:6px;font-size:10px;color:#fff;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:4px;z-index:2}
+#attr[hidden]{display:none}
+#agua{position:absolute;left:10px;top:10px;width:26px;opacity:.35;pointer-events:none;z-index:1}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:9;display:none;max-width:90%;text-align:center}
+
+/* hojas (paneles) */
+.hoja{position:absolute;left:0;right:0;bottom:0;max-height:78%;background:var(--pan);border-top:1px solid var(--line);border-radius:16px 16px 0 0;display:none;flex-direction:column;z-index:5;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+.hoja.open{display:flex}
+.hoja .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.hoja .hd h2{flex:1;font-size:17px;margin:0}
+.hoja .hd .x{width:44px;padding:0;font-size:20px}
+.hoja .bd{padding:4px 14px 18px;overflow-y:auto}
+@media (min-width:720px){.hoja{left:auto;top:0;width:380px;max-height:none;border-radius:0;border-left:1px solid var(--line);border-top:0}}
+#ll label{display:flex;align-items:center;gap:10px;margin:0;min-height:46px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}
 #ll i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line);flex:none}
 #ll span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ll small{color:var(--mut)}
+.lista>div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+.lista>div>div{flex:1}
+.lista b{font-size:15px}
+.tarjeta{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--pan2)}
+#tLista>button{display:block;width:100%;text-align:left;font-weight:400;padding:10px 12px;margin:6px 0;min-height:0;background:var(--pan2)}
+#tLista>button b{display:block;font-size:15px}
+#tLista .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+#aRes .kv{margin:10px 0}#aRes .bt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#aRes .bt button{flex:1 1 auto}
+table{border-collapse:collapse;font-size:14px}td{padding:2px 8px 2px 0;white-space:nowrap}
+.marca{background:#000;border-radius:12px;padding:18px;display:flex;justify-content:center;margin:10px 0}.marca img{width:min(100%,320px)}
+
+/* pie: replanteo + información */
+footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums;max-height:42vh;overflow-y:auto}
+#nav{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+#nav[hidden]{display:none}
+#nav.llego{background:color-mix(in srgb,var(--ok) 25%,var(--pan))}
+#navFl{width:54px;height:54px;flex:none;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+#navFl svg{width:34px;height:34px;fill:#fff;transition:transform .25s}
+#navTx{flex:1;line-height:1.3}
+#navTx .d{font-size:28px;font-weight:800;letter-spacing:-.01em}
+#navTx .s{font-size:14px;color:var(--mut)}
+#out{padding:8px 12px;min-height:44px}
+#out td:first-child{color:#d61fd0;font-weight:700}#out tr{cursor:pointer}
+#out button{min-height:38px;margin:4px 4px 0 0}
+
+/* barra inferior */
+#tabs{display:flex;background:var(--pan);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{flex:1;border:0;border-radius:0;background:none;min-height:58px;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut)}
+#tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs button.on,#tabs button[aria-pressed=true]{color:var(--ink);background:none}
+#tabs button.on svg,#tabs button[aria-pressed=true] svg{stroke:#c9b400}
 </style>
+</head>
+<body>
+<div id="splash"><img src="img/marca.svg" alt="Otero · Joaquín M. Otero, Ingeniero Agrimensor"><div>Visor DXF</div></div>
+
+<header>
+  <svg class="iso" viewBox="0 0 249 262" aria-hidden="true"><path fill-rule="evenodd" d="M132.33,106.0 L92.0,146.33 L92.0,147.0 L134.67,189.67 L135.33,189.67 L175.67,149.33 L175.67,148.33 L133.33,106.0ZM180.33,59.0 L179.0,59.0 L146.33,92.33 L195.0,140.67 L197.0,143.67 L198.0,147.0 L197.67,151.67 L196.0,155.33 L141.67,209.67 L139.33,211.0 L133.33,211.67 L130.67,211.0 L127.33,209.0 L78.33,160.0 L46.0,192.33 L46.0,193.33 L97.67,244.67 L111.0,254.67 L116.67,257.67 L125.0,260.67 L130.67,261.67 L140.0,261.67 L148.67,259.67 L158.0,255.33 L170.33,246.67 L233.67,183.33 L239.67,175.33 L243.67,168.67 L247.67,158.33 L249.0,149.67 L248.67,142.67 L247.67,137.67 L245.67,131.67 L242.33,125.0 L238.0,118.33 L230.67,109.33ZM148.33,0.0 L147.33,0.0 L0.0,147.33 L0.0,148.67 L32.0,180.33 L32.67,180.33 L180.33,32.67 L180.33,32.0Z"/></svg>
+  <div class="tt"><h1>Visor DXF<small>OTERO</small></h1><span id="fn">Plano de ejemplo</span></div>
+  <button id="bOpen">Abrir</button>
+  <input id="file" type="file" hidden>
+</header>
+<div id="est" hidden><span id="estQ">—</span><span id="estTx"></span></div>
+
 <main>
   <canvas id="cv"></canvas>
+  <img id="agua" src="img/isotipo.svg" alt="">
   <div id="msg"></div>
-  <aside id="gp"><div class="hd"><button id="gOn">Activar GPS</button><button id="gCtr">Centrar</button><button id="gClose">Cerrar</button></div>
-    <div class="bd"><label for="gSys">Sistema de coordenadas del plano</label><select id="gSys"></select>
-    <label class="ck"><input type="checkbox" id="gFol"> Seguir mi posición</label>
-    <p>El GPS del celular tiene un error típico de 3 a 10 m: sirve para ubicarte en el plano y acercarte a un punto, no para replantear con precisión.</p>
-    <p>Para ir a un punto: tocá una entidad del plano y abajo vas a ver la distancia y el rumbo desde tu posición hasta el vértice más cercano al toque.</p></div></aside>
-  <aside id="ap"><div class="hd"><button id="aClose">Cerrar</button></div>
+  <div id="attr" hidden></div>
+  <div id="fabs">
+    <button id="fCentro" title="Centrar en mi posición" aria-label="Centrar en mi posición" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <button id="fAjustar" title="Ver todo el plano" aria-label="Ver todo el plano"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div id="toast"></div>
+
+  <section class="hoja" id="h-capas"><div class="hd"><h2>Capas</h2><button class="chico" id="lAll">Todas</button><button class="chico" id="lNone">Ninguna</button><button class="x" data-cerrar>×</button></div>
+    <div class="bd"><div id="ll"></div></div></section>
+
+  <section class="hoja" id="h-pos"><div class="hd"><h2>Posición</h2><button class="x" data-cerrar>×</button></div>
+    <div class="bd">
+      <h3>De dónde sale la posición</h3>
+      <div class="seg" id="fuente"><button data-f="cel">GPS del celular</button><button data-f="bt">RTK Bluetooth</button><button data-f="wifi">RTK WiFi</button></div>
+      <div id="fCel"><p class="nota">El GPS del celular tiene un error de 3 a 10 m: sirve para ubicarte y acercarte a un punto, no para replantear.</p></div>
+      <div id="fBt" hidden>
+        <p class="nota">Vinculá primero el receptor en Ajustes de Android → Bluetooth. Después elegilo acá. El receptor atiende un solo equipo a la vez: desconectá la controladora.</p>
+        <button id="btBuscar">Elegir receptor vinculado</button>
+        <div id="btLista" class="lista"></div>
+      </div>
+      <div id="fWifi" hidden>
+        <p class="nota">Conectá el celular a la red WiFi del receptor. En su configuración web activá la salida NMEA por TCP (servidor) y anotá el puerto.</p>
+        <div class="fila"><div><label for="wHost">IP del receptor</label><input id="wHost" inputmode="decimal" placeholder="ej. 10.1.1.1"></div>
+          <div style="flex:.6"><label for="wPort">Puerto</label><input id="wPort" inputmode="numeric" placeholder="puerto"></div></div>
+        <div class="bts"><button id="wWeb">Abrir configuración web del receptor</button></div>
+      </div>
+      <p class="nota" id="recSt"></p>
+      <button id="posOn" class="prim">Activar posición</button>
+
+      <h3>Sistema de coordenadas del plano</h3>
+      <select id="gSys" aria-label="Sistema de coordenadas"></select>
+      <div id="misSis" class="lista"></div>
+      <details id="nuevoSis" class="tarjeta"><summary style="min-height:36px;display:flex;align-items:center;font-weight:600">＋ Nuevo sistema con meridiano propio</summary>
+        <label for="sNom">Nombre</label><input id="sNom" placeholder="ej. Base Manzana 30">
+        <label for="sMc">Meridiano central (Oeste)</label><input id="sMc" placeholder="58 47 12,35  o  -58,786764">
+        <div class="bts"><button id="sAqui" class="chico">Usar mi posición actual</button></div>
+        <p class="nota">Gauss-Krüger POSGAR 07 como el sistema oficial: falso Este 5.500.000, falso Norte 0 (origen en el polo sur), factor de escala 1.</p>
+        <details><summary class="nota">Cambiar falso Este / Norte / escala</summary>
+          <div class="fila"><div><label for="sFe">Falso Este</label><input id="sFe" inputmode="decimal" value="5500000"></div><div><label for="sFn">Falso Norte</label><input id="sFn" inputmode="decimal" value="0"></div><div><label for="sK">Escala</label><input id="sK" inputmode="decimal" value="1"></div></div></details>
+        <div class="bts"><button id="sGuardar" class="prim">Guardar sistema</button></div>
+      </details>
+
+      <h3>Opciones</h3>
+      <label class="ck"><input type="checkbox" id="oSeguir"> Seguir mi posición en el plano</label>
+      <label class="ck"><input type="checkbox" id="oPantalla" checked> Pantalla siempre encendida con la posición activa</label>
+      <div class="fila"><div><label for="oAnt">Altura de antena (m)</label><input id="oAnt" inputmode="decimal" value="0"></div><div><label for="oTol">Aviso de llegada (m)</label><input id="oTol" inputmode="decimal" value="0,05"></div></div>
+      <p class="nota">Altura de antena: dejá 0 si ya la cargaste en el receptor. Aviso de llegada: vibra cuando estás a menos de esa distancia del punto a replantear.</p>
+    </div></section>
+
+  <section class="hoja" id="h-ptos"><div class="hd"><h2>Puntos medidos</h2><button class="x" data-cerrar>×</button></div>
+    <div class="bd">
+      <div class="fila"><div><label for="pNom">Nombre</label><input id="pNom" placeholder="P1"></div><div><label for="pCod">Código</label><input id="pCod" placeholder="MOJ, PIL, ALAM…"></div></div>
+      <label for="pProm">Toma</label><select id="pProm"><option value="0">Instantánea</option><option value="5">Promedio 5 s</option><option value="10">Promedio 10 s</option><option value="30">Promedio 30 s</option></select>
+      <div class="bts"><button id="pTomar" class="prim">Tomar punto</button></div>
+      <p class="nota" id="pAviso"></p>
+      <div id="pLista" class="lista"></div>
+      <h3>Exportar</h3>
+      <div class="seg" id="pFmt"><button data-x="csv">CSV</button><button data-x="dxf">DXF</button><button data-x="kml">KML</button></div>
+      <div class="bts"><button id="pCompartir">Compartir</button><button id="pGuardar">Guardar en el celular</button></div>
+      <div class="bts"><button id="pBorrar" class="chico">Borrar todos los puntos</button></div>
+    </div></section>
+
+  <section class="hoja" id="h-trab"><div class="hd"><h2>Trabajos</h2><button class="chico" id="tAct">Actualizar</button><button class="x" data-cerrar>×</button></div>
+    <div class="bd">
+      <div id="tConfig" hidden>
+        <p class="nota">Conectá tu base de Notion "Gestión de trámites" para ver los trabajos acá, buscar la parcela en ARBA e ir con el GPS. Solo lee la base, no la modifica.</p>
+        <label for="tToken">Clave de la integración de Notion</label><input id="tToken" type="password" autocomplete="off" placeholder="ntn_…">
+        <label for="tBase">Base de datos (enlace o ID)</label><input id="tBase" autocomplete="off">
+        <div class="bts"><button id="tConectar" class="prim">Conectar</button></div>
+        <p class="nota">La clave queda guardada solo en este celular. Cómo crearla: ver el manual, sección "Trabajos".</p>
+      </div>
+      <div id="tVista">
+        <input id="tBuscar" type="search" placeholder="Buscar cliente, partida, trámite…" aria-label="Buscar trabajos">
+        <div class="fila" style="margin-top:6px"><select id="tEstado" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select></div>
+        <p class="nota" id="tInfo"></p>
+        <div id="tDet"></div>
+        <div id="tLista"></div>
+        <div class="bts"><button id="tDesc" class="chico">Desconectar Notion</button></div>
+      </div>
+    </div></section>
+
+  <section class="hoja" id="h-mas"><div class="hd"><h2>Más</h2><button class="x" data-cerrar>×</button></div>
+    <div class="bd">
+      <h3>Fondo del plano</h3>
+      <div class="seg" id="fondoSel"><button data-b="">Sin fondo</button><button data-b="sat">Satélite</button><button data-b="osm">Calles</button></div>
+      <label for="fondoOp">Intensidad del fondo</label><input type="range" id="fondoOp" min="20" max="100" value="80">
+      <p class="nota">El fondo se ubica con el sistema de coordenadas elegido en Posición: el plano tiene que estar georreferenciado. Necesita internet.</p>
+      <h3>Google Earth</h3>
+      <div class="bts"><button id="kAbrir">Abrir el plano en Google Earth</button><button id="kComp">Compartir KML</button></div>
+      <h3>Ir a coordenadas</h3>
+      <div class="fila"><div><label for="cX">X (Este)</label><input id="cX" inputmode="decimal"></div><div><label for="cY">Y (Norte)</label><input id="cY" inputmode="decimal"></div></div>
+      <div class="bts"><button id="cIr">Replantear este punto</button></div>
+      <h3>Herramientas</h3>
+      <div class="bts"><button id="bArba">Buscar parcela en ARBA</button><button id="bTema">Fondo claro</button></div>
+      <h3>Acerca de</h3>
+      <div class="marca"><img src="img/marca.svg" alt="Otero · Joaquín M. Otero, Ingeniero Agrimensor"></div>
+      <p class="nota" id="version">Visor DXF · desarrollado por Joaquín M. Otero, Ingeniero Agrimensor. Sin publicidad.</p>
+    </div></section>
+
+  <section class="hoja" id="h-arba"><div class="hd"><h2>Parcela en ARBA</h2><button class="x" data-cerrar>×</button></div>
     <div class="bd"><label for="aIn">Partido-partida (ej. 074-080368)</label>
-    <div class="row"><input id="aIn" type="tel" autocomplete="off" placeholder="074-080368"><button id="aGo">Buscar</button></div>
-    <div id="aRes"><p>Busca la parcela en el catastro gráfico de ARBA y te da la latitud y longitud para copiar al GPS. Necesita internet.</p></div></div></aside>
-  <aside id="lay"><div class="hd"><button id="lAll">Todas</button><button id="lNone">Ninguna</button><button id="lClose">Cerrar</button></div><div id="ll"></div></aside>
+    <div class="fila"><input id="aIn" type="tel" autocomplete="off" placeholder="074-080368"><button id="aGo" style="flex:none">Buscar</button></div>
+    <div id="aRes"><p class="nota">Busca la parcela en el catastro gráfico de ARBA y te da la latitud y longitud. Necesita internet.</p></div></div></section>
 </main>
-<style>
-footer{padding:8px 12px calc(8px + env(safe-area-inset-bottom));font-size:15px;min-height:56px;max-height:45vh;overflow-y:auto;font-variant-numeric:tabular-nums}
-#gl{padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line);color:#2b7fff}#gl[hidden]{display:none}
-footer table{border-collapse:collapse;margin:4px 0}footer td{padding:2px 10px 2px 0;white-space:nowrap}footer td:first-child{color:#ff3df5;font-weight:700}footer tr{cursor:pointer}
-footer button{min-height:40px;margin-top:4px}
-footer b{font-weight:700}
-</style>
-<footer><div id="gl" hidden></div><div id="out">Tocá una línea, punto o texto para ver sus coordenadas. Arrastrá para moverte, pellizcá para hacer zoom.</div></footer>
+
+<footer><div id="nav" hidden><div id="navFl"><svg viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z"/></svg></div><div id="navTx"></div></div>
+  <div id="out">Tocá una línea, punto o texto para ver sus coordenadas. Arrastrá para moverte, pellizcá para hacer zoom.</div></footer>
+
+<nav id="tabs">
+  <button data-h="h-capas"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Capas</button>
+  <button id="bMeas" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 17l14-14 4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Medir</button>
+  <button data-h="h-pos" id="tbPos"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.5-7-11a7 7 0 0114 0c0 4.5-7 11-7 11z"/></svg>Posición</button>
+  <button data-h="h-ptos"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="5"/></svg>Puntos</button>
+  <button data-h="h-trab"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Trabajos</button>
+  <button data-h="h-mas"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Más</button>
+</nav>
 
 <script src="js/estado.js"></script>
 <script src="js/dxf.js"></script>
+<script src="js/proyeccion.js"></script>
+<script src="js/fondo.js"></script>
 <script src="js/dibujo.js"></script>
 <script src="js/interaccion.js"></script>
-<script src="js/gps.js"></script>
+<script src="js/posicion.js"></script>
+<script src="js/puntos.js"></script>
+<script src="js/exportar.js"></script>
 <script src="js/arba.js"></script>
+<script src="js/trabajos.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ejemplo.js"></script>
 <script src="js/main.js"></script>
-
 </body>
 </html>

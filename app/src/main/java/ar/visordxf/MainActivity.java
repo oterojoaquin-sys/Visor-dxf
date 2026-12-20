@@ -1,6 +1,32 @@
 package ar.visordxf;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothSocket;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.view.WindowManager;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.BufferedInputStream;
+import java.io.Closeable;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.UUID;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -28,7 +54,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Locale;
 
-/** Visor DXF: una WebView sin publicidad que muestra el visor guardado en assets/index.html. */
+/** Visor DXF · Joaquín M. Otero, Ingeniero Agrimensor.
+ *  WebView sin publicidad con el visor (assets/index.html) + GPS, receptor RTK por Bluetooth/WiFi, exportar y compartir. */
 public class MainActivity extends Activity {
     private static final int PICK = 1;
     private WebView web;
@@ -37,6 +64,16 @@ public class MainActivity extends Activity {
     private volatile String pendingData = null;
     private boolean pageReady = false;
     private static final int PERM_GPS = 2;
+    private static final int GUARDAR = 3;
+    private static final int ADJUNTAR = 4;
+    private static final int PERM_BT = 5;
+    private static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+    private String guardarTexto = null;
+    private final ArrayList<File> adjuntos = new ArrayList<>();
+    /* receptor RTK */
+    private volatile boolean rxWanted = false;
+    private volatile int rxGen = 0;
+    private volatile Closeable rxSock = null;
     private LocationManager lm;
     private boolean gpsWanted = false;
     private final LocationListener gpsListener = new LocationListener() {
@@ -78,9 +115,314 @@ public class MainActivity extends Activity {
         if (lm != null) lm.removeUpdates(gpsListener);
     }
 
+
+    /* ======================= receptor RTK (NMEA por Bluetooth o TCP/WiFi) ======================= */
+    private void recep(String st, String m) {
+        js("window.__recep&&window.__recep(" + JSONObject.quote(st) + "," + JSONObject.quote(m == null ? "" : m) + ")");
+    }
+
+    private void rxClose() {
+        rxWanted = false;
+        rxGen++;
+        cerrarSock();
+    }
+
+    private void cerrarSock() {
+        Closeable c = rxSock;
+        rxSock = null;
+        if (c != null) try { c.close(); } catch (Exception ignored) { }
+    }
+
+    private void rxConnect(final String kind, final String addr, final int port) {
+        rxClose();
+        rxWanted = true;
+        final int gen = ++rxGen;
+        new Thread(() -> {
+            while (rxWanted && gen == rxGen) {
+                try {
+                    recep("conectando", "bt".equals(kind) ? "Conectando por Bluetooth…" : "Conectando a " + addr + ":" + port + "…");
+                    InputStream in = "bt".equals(kind) ? abrirBt(addr) : abrirTcp(addr, port);
+                    if (gen != rxGen) break;
+                    recep("conectado", "");
+                    leerNmea(in, gen);
+                } catch (Exception e) {
+                    if (gen == rxGen && rxWanted) recep("error", motivo(e, kind) + " Reintentando…");
+                }
+                cerrarSock();
+                if (!rxWanted || gen != rxGen) break;
+                try { Thread.sleep(3000); } catch (InterruptedException ignored) { }
+            }
+        }).start();
+    }
+
+    private String motivo(Exception e, String kind) {
+        String m = e.getMessage() == null ? "" : e.getMessage();
+        if (m.startsWith("!")) return m.substring(1);
+        if ("bt".equals(kind)) return "No se pudo conectar con el receptor por Bluetooth (¿está encendido y libre? ¿la controladora está desconectada?).";
+        return "No se pudo conectar por WiFi (¿el celular está en la red del receptor? ¿IP y puerto correctos? ¿salida NMEA TCP activa?).";
+    }
+
+    @SuppressLint("MissingPermission")
+    private InputStream abrirBt(String addr) throws Exception {
+        if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)
+            throw new IOException("!Falta el permiso de Dispositivos cercanos (Bluetooth).");
+        BluetoothManager bm = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
+        BluetoothAdapter ad = bm == null ? null : bm.getAdapter();
+        if (ad == null) throw new IOException("!Este celular no tiene Bluetooth.");
+        if (!ad.isEnabled()) throw new IOException("!El Bluetooth está apagado.");
+        BluetoothDevice d = ad.getRemoteDevice(addr);
+        BluetoothSocket s;
+        try {
+            s = d.createRfcommSocketToServiceRecord(SPP);
+            rxSock = s;
+            s.connect();
+        } catch (IOException e1) {
+            cerrarSock();
+            try {
+                s = d.createInsecureRfcommSocketToServiceRecord(SPP);
+                rxSock = s;
+                s.connect();
+            } catch (IOException e2) {
+                cerrarSock();
+                s = (BluetoothSocket) d.getClass().getMethod("createRfcommSocket", int.class).invoke(d, 1);
+                rxSock = s;
+                s.connect();
+            }
+        }
+        return s.getInputStream();
+    }
+
+    private InputStream abrirTcp(String host, int port) throws Exception {
+        Socket s = null;
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm != null) {
+            for (Network n : cm.getAllNetworks()) {
+                NetworkCapabilities c = cm.getNetworkCapabilities(n);
+                if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                    s = n.getSocketFactory().createSocket();  // usa la WiFi del receptor aunque no tenga internet
+                    break;
+                }
+            }
+        }
+        if (s == null) s = new Socket();
+        rxSock = s;
+        s.connect(new InetSocketAddress(host, port), 8000);
+        s.setSoTimeout(15000);
+        return s.getInputStream();
+    }
+
+    private void leerNmea(InputStream raw, int gen) throws IOException {
+        BufferedInputStream in = new BufferedInputStream(raw, 4096);
+        StringBuilder linea = new StringBuilder(), lote = new StringBuilder();
+        long ultimo = 0;
+        int b;
+        while (gen == rxGen && (b = in.read()) >= 0) {
+            if (b == '\n') {
+                if (linea.length() > 6 && linea.charAt(0) == '$') lote.append(linea).append('\n');
+                linea.setLength(0);
+                long t = System.currentTimeMillis();
+                if (lote.length() > 0 && t - ultimo > 150) {
+                    js("window.__nmea&&window.__nmea(" + JSONObject.quote(lote.toString()) + ")");
+                    lote.setLength(0);
+                    ultimo = t;
+                }
+            } else if (b == '$') {
+                linea.setLength(0);
+                linea.append('$');
+            } else if (b >= 32 && b < 127 && linea.length() > 0 && linea.length() < 200) {
+                linea.append((char) b);
+            }
+        }
+        throw new IOException("conexión cerrada");
+    }
+
+    @SuppressLint("MissingPermission")
+    private String btList() {
+        if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, PERM_BT));
+            return "PERMISO";
+        }
+        BluetoothManager bm = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
+        BluetoothAdapter ad = bm == null ? null : bm.getAdapter();
+        if (ad == null) return "SIN_BT";
+        if (!ad.isEnabled()) return "APAGADO";
+        JSONArray a = new JSONArray();
+        try {
+            for (BluetoothDevice d : ad.getBondedDevices()) {
+                JSONObject o = new JSONObject();
+                o.put("name", d.getName() == null ? "" : d.getName());
+                o.put("addr", d.getAddress());
+                a.put(o);
+            }
+        } catch (Exception ignored) { }
+        return a.toString();
+    }
+
+    /* ======================= archivos: compartir, guardar, abrir, adjuntos ======================= */
+    static String mimeDe(String n) {
+        String l = n.toLowerCase(Locale.ROOT);
+        if (l.endsWith(".kml")) return "application/vnd.google-earth.kml+xml";
+        if (l.endsWith(".csv")) return "text/csv";
+        if (l.endsWith(".dxf")) return "application/dxf";
+        if (l.endsWith(".pdf")) return "application/pdf";
+        if (l.endsWith(".jpg") || l.endsWith(".jpeg")) return "image/jpeg";
+        if (l.endsWith(".png")) return "image/png";
+        if (l.endsWith(".webp")) return "image/webp";
+        if (l.endsWith(".txt")) return "text/plain";
+        return "application/octet-stream";
+    }
+
+    private static String limpio(String n) {
+        String s = n.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
+        return s.isEmpty() ? "archivo" : s;
+    }
+
+    private File escribir(String nombre, String texto) throws IOException {
+        File f = new File(Archivos.carpeta(this), limpio(nombre));
+        try (OutputStream o = new FileOutputStream(f)) { o.write(texto.getBytes(StandardCharsets.UTF_8)); }
+        return f;
+    }
+
+    private void exportado(boolean ok, String m) {
+        js("window.__exportado&&window.__exportado(" + ok + "," + JSONObject.quote(m) + ")");
+    }
+
+    private void compartir(String nombre, String mime, String texto) {
+        try {
+            File f = escribir(nombre, texto);
+            Uri u = Archivos.uri(f);
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType(mime);
+            i.putExtra(Intent.EXTRA_STREAM, u);
+            i.putExtra(Intent.EXTRA_SUBJECT, nombre);
+            i.setClipData(ClipData.newRawUri(nombre, u));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(i, "Compartir " + nombre));
+        } catch (Exception e) { exportado(false, "No se pudo compartir el archivo."); }
+    }
+
+    private void abrirArchivo(String nombre, String mime, String texto) {
+        try {
+            File f = escribir(nombre, texto);
+            Uri u = Archivos.uri(f);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(u, mime);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent earth = new Intent(i).setPackage("com.google.earth");
+            try { startActivity(earth); }
+            catch (Exception e1) {
+                try { startActivity(Intent.createChooser(i, "Abrir " + nombre)); }
+                catch (Exception e2) { exportado(false, "No hay una app para abrir KML: instalá Google Earth."); }
+            }
+        } catch (Exception e) { exportado(false, "No se pudo abrir el archivo."); }
+    }
+
+    private void guardar(String nombre, String mime, String texto) {
+        guardarTexto = texto;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType(mime);
+        i.putExtra(Intent.EXTRA_TITLE, limpio(nombre));
+        try { startActivityForResult(i, GUARDAR); } catch (Exception e) { exportado(false, "No se pudo abrir el selector de carpetas."); }
+    }
+
+    private void elegirAdjuntos() {
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "application/pdf"});
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        try { startActivityForResult(Intent.createChooser(i, "Adjuntar la devolución"), ADJUNTAR); } catch (Exception ignored) { }
+    }
+
+    private void copiarAdjuntos(Intent data) {
+        ArrayList<Uri> us = new ArrayList<>();
+        if (data.getClipData() != null) for (int k = 0; k < data.getClipData().getItemCount(); k++) us.add(data.getClipData().getItemAt(k).getUri());
+        else if (data.getData() != null) us.add(data.getData());
+        new Thread(() -> {
+            for (Uri u : us) {
+                String n = limpio(displayName(u));
+                File f = new File(Archivos.carpeta(this), "adj-" + System.currentTimeMillis() % 100000 + "-" + n);
+                try (InputStream in = getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(f)) {
+                    byte[] buf = new byte[65536];
+                    int r;
+                    while ((r = in.read(buf)) > 0) o.write(buf, 0, r);
+                    adjuntos.add(f);
+                } catch (Exception ignored) { }
+            }
+            JSONArray a = new JSONArray();
+            for (File f : adjuntos) a.put(f.getName().replaceFirst("^adj-\\d+-", ""));
+            js("window.__adjuntos&&window.__adjuntos(" + JSONObject.quote(a.toString()) + ")");
+        }).start();
+    }
+
+    /** Manda la devolución (texto + adjuntos) a la app de Claude; si no está instalada, abre el menú de compartir. */
+    private void enviarAClaude(String texto) {
+        Intent i;
+        ArrayList<Uri> us = new ArrayList<>();
+        for (File f : adjuntos) if (f.exists()) us.add(Archivos.uri(f));
+        if (us.isEmpty()) {
+            i = new Intent(Intent.ACTION_SEND);
+            i.setType("text/plain");
+        } else {
+            i = new Intent(us.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE);
+            i.setType(us.size() == 1 ? mimeDe(us.get(0).getLastPathSegment()) : "*/*");
+            if (us.size() == 1) i.putExtra(Intent.EXTRA_STREAM, us.get(0));
+            else i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, us);
+            ClipData cd = ClipData.newRawUri("adjunto", us.get(0));
+            for (int k = 1; k < us.size(); k++) cd.addItem(new ClipData.Item(us.get(k)));
+            i.setClipData(cd);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        }
+        i.putExtra(Intent.EXTRA_TEXT, texto);
+        i.putExtra(Intent.EXTRA_SUBJECT, "Devolución de trámite");
+        Intent claude = new Intent(i).setPackage("com.anthropic.claude");
+        try { startActivity(claude); }
+        catch (Exception e) {
+            try { startActivity(Intent.createChooser(i, "Enviar la devolución a Claude")); } catch (Exception ignored) { }
+        }
+        adjuntos.clear();
+    }
+
+    /* ======================= HTTP POST (Notion) ======================= */
+    private void httpPost(final String url, final String headers, final String body, final String id) {
+        final String sid = id.replaceAll("[^A-Za-z0-9]", "");
+        new Thread(() -> {
+            int code = 0;
+            String b64 = "";
+            try {
+                if (!url.startsWith("https://api.notion.com/")) throw new IllegalArgumentException("host no permitido");
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                JSONObject h = new JSONObject(headers);
+                Iterator<String> it = h.keys();
+                while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, h.getString(k)); }
+                try (OutputStream o = c.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
+                code = c.getResponseCode();
+                InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+                if (in != null) {
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    in.close();
+                    b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                }
+                c.disconnect();
+            } catch (Exception e) {
+                code = 0;
+            }
+            js("window.__http&&window.__http('" + sid + "'," + code + ",'" + b64 + "')");
+        }).start();
+    }
+
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
         super.onRequestPermissionsResult(req, perms, res);
+        if (req == PERM_BT) { js("window.__btPerm&&window.__btPerm()"); return; }
         if (req != PERM_GPS) return;
         if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) startGps();
         else js("window.__gpsErr&&window.__gpsErr('Sin permiso de ubicaci\u00f3n no se puede usar el GPS.')");
@@ -88,6 +430,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() { super.onPause(); if (lm != null) lm.removeUpdates(gpsListener); }
     @Override protected void onResume() { super.onResume(); if (gpsWanted) startGps(); }
+    @Override protected void onDestroy() { rxClose(); super.onDestroy(); }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -174,6 +517,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == GUARDAR) {
+            final String t = guardarTexto;
+            guardarTexto = null;
+            if (res != RESULT_OK || data == null || data.getData() == null || t == null) return;
+            try (OutputStream o = getContentResolver().openOutputStream(data.getData())) {
+                o.write(t.getBytes(StandardCharsets.UTF_8));
+                exportado(true, "Archivo guardado");
+            } catch (Exception e) { exportado(false, "No se pudo guardar el archivo."); }
+            return;
+        }
+        if (req == ADJUNTAR) { if (res == RESULT_OK && data != null) copiarAdjuntos(data); return; }
         if (req != PICK || chooser == null) return;
         Uri[] r = null;
         if (res == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
@@ -199,7 +553,7 @@ public class MainActivity extends Activity {
                     HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
                     c.setConnectTimeout(15000);
                     c.setReadTimeout(30000);
-                    c.setRequestProperty("User-Agent", "VisorDXF/1.2 (Android)");
+                    c.setRequestProperty("User-Agent", "VisorDXF/2.0 (Android; Otero)");
                     code = c.getResponseCode();
                     InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
                     if (in != null) {
@@ -219,11 +573,27 @@ public class MainActivity extends Activity {
         }
         /** Abre un enlace geo: o https: con la app que corresponda (Maps, navegador). */
         @JavascriptInterface public void openUrl(final String url) {
-            if (!(url.startsWith("geo:") || url.startsWith("https://"))) return;
+            boolean local = url.matches("^http://(10|192\\.168|172\\.(1[6-9]|2\\d|3[01]))\\.[0-9.:/]*.*$");
+            if (!(url.startsWith("geo:") || url.startsWith("https://") || url.startsWith("tel:") || local)) return;
             runOnUiThread(() -> {
-                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+                try { startActivity(new Intent(url.startsWith("tel:") ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
             });
         }
+        @JavascriptInterface public void rxConnect(String kind, String addr, int port) { MainActivity.this.rxConnect(kind, addr, port); }
+        @JavascriptInterface public void rxClose() { MainActivity.this.rxClose(); }
+        @JavascriptInterface public String btList() { return MainActivity.this.btList(); }
+        @JavascriptInterface public void keepOn(final boolean on) {
+            runOnUiThread(() -> { if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
+        }
+        @JavascriptInterface public void vibrate(int ms) {
+            try { Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE); if (v != null) v.vibrate(VibrationEffect.createOneShot(Math.max(20, Math.min(ms, 2000)), VibrationEffect.DEFAULT_AMPLITUDE)); } catch (Exception ignored) { }
+        }
+        @JavascriptInterface public void share(String n, String m, String t) { runOnUiThread(() -> compartir(n, m, t)); }
+        @JavascriptInterface public void save(String n, String m, String t) { runOnUiThread(() -> guardar(n, m, t)); }
+        @JavascriptInterface public void openFile(String n, String m, String t) { runOnUiThread(() -> abrirArchivo(n, m, t)); }
+        @JavascriptInterface public void pickAttachments() { runOnUiThread(MainActivity.this::elegirAdjuntos); }
+        @JavascriptInterface public void sendToClaude(String t) { runOnUiThread(() -> enviarAClaude(t)); }
+        @JavascriptInterface public void httpPost(String url, String headers, String body, String id) { MainActivity.this.httpPost(url, headers, body, id); }
         @JavascriptInterface public void startGps() { runOnUiThread(MainActivity.this::startGps); }
         @JavascriptInterface public void stopGps() { runOnUiThread(MainActivity.this::stopGps); }
         @JavascriptInterface public void copy(String t) {

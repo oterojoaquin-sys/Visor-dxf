@@ -1,0 +1,126 @@
+# Visor DXF 2.0 — Minimanual de uso
+
+**Joaquín M. Otero · Ingeniero Agrimensor**
+
+App para ver planos DXF en el celular, replantear con el GPS RTK, tomar puntos y consultar los trabajos. No tiene publicidad.
+
+---
+
+## 1. Instalar o actualizar
+
+1. Abrí el repositorio **Visor-dxf** en GitHub → **Releases** → la versión más nueva → tocá **VisorDXF.apk**.
+2. Abrí el archivo descargado. Si Android lo pide, permití "instalar apps desconocidas" para el navegador.
+3. Si ya tenías la versión anterior, se actualiza sin perder nada.
+
+## 2. La pantalla
+
+- **Arriba:** tu marca, el nombre del plano y el botón **Abrir**.
+- **Franja de estado** (con la posición activa): calidad (**RTK FIX** en verde, **FLOAT** en naranja, **Autónomo** en rojo), satélites, precisión, edad de la corrección y coordenadas X, Y, Z.
+- **El plano:** arrastrá para moverte y pellizcá para hacer zoom. Abajo a la derecha: **ver todo** y **centrar en mí**.
+- **Pie:** el panel de replanteo y la información de lo que tocaste.
+- **Barra inferior:** Capas · Medir · Posición · Puntos · Trabajos · Más.
+
+## 3. Abrir un plano
+
+- **Abrir** → elegí el DXF, o desde el administrador de archivos: tocá el DXF → *Abrir con* → **Visor DXF**. También podés *Compartir* el archivo hacia la app.
+- Los DWG no se abren: guardalos como DXF desde el CAD.
+- **Capas:** prendé y apagá las capas.
+
+## 4. Elegir el sistema de coordenadas
+
+En **Posición → Sistema de coordenadas del plano** elegí el sistema en el que está dibujado el DXF.
+
+**Sistema con meridiano propio (el que usás con la base):**
+
+1. **Posición → ＋ Nuevo sistema con meridiano propio**.
+2. Escribí un nombre (ej. "Base Manzana 30") y el **meridiano central**, por ejemplo `58 47 12,35` (se asume Oeste). Otra opción: parate sobre la base con la posición activa y tocá **Usar mi posición actual**.
+3. Ya vienen cargados falso Este 5.500.000, falso Norte 0 y escala 1, como la faja 5 oficial. Se pueden cambiar en *Cambiar falso Este / Norte / escala*.
+4. **Guardar sistema.** Queda elegido y guardado para la próxima vez.
+
+> Usá exactamente el mismo meridiano que cargaste en la controladora: así el G3 y el DXF coinciden.
+
+## 5. Conectar el receptor RTK (South G3 / G1)
+
+El receptor atiende un solo equipo a la vez: **desconectá la controladora** antes de conectar el celular.
+
+**Por Bluetooth**
+
+1. La primera vez, vinculá el receptor en *Ajustes de Android → Bluetooth*.
+2. En la app: **Posición → RTK Bluetooth → Elegir receptor vinculado** → elegilo. Si Android pide el permiso de *Dispositivos cercanos*, aceptalo.
+3. **Conectar receptor.**
+
+**Por WiFi**
+
+1. Conectá el celular a la red WiFi del receptor.
+2. Tocá **Abrir configuración web del receptor** (con la IP que usás para configurarlo). En la parte de salida de datos activá **NMEA por TCP (servidor)** con los mensajes **GGA** (y si se puede **GST** y **RMC**) y anotá el puerto.
+3. En la app: **Posición → RTK WiFi**, cargá la IP y el puerto → **Conectar receptor**.
+
+**Correcciones:** las sigue recibiendo el receptor por radio desde tu base, como siempre. La app solo lee la posición.
+
+**Si no anda:** si la franja dice "No llegan datos del receptor", falta activar la salida NMEA (GGA) en el receptor. Si no conecta, revisá que la controladora esté desconectada y que el receptor esté encendido. La app reintenta sola cada 3 segundos.
+
+**Altura de antena:** si ya la cargaste en el receptor, dejá **0** en la app. Si no, cargala en *Posición → Altura de antena* y la app la descuenta de la Z.
+
+## 6. Replantear
+
+1. Elegí el destino de alguna de estas formas:
+   - Tocá una línea o polilínea: el destino es el **vértice más cercano** al toque (marcado con un círculo). Tocá otra fila de la lista para cambiarlo.
+   - Tocá un lugar vacío → **Replantear este punto**.
+   - **Más → Ir a coordenadas:** tipeá X e Y.
+   - **Puntos → Ir** sobre un punto medido.
+   - **ARBA → Ir con GPS** al centro de una parcela.
+2. Con la posición activa, el panel del pie muestra la **distancia**, el **azimut** y cuánto te falta **al Norte/Sur** y **al Este/Oeste**. Cuando caminás, también muestra cuánto te falta **adelante/atrás** y **a la derecha/izquierda**.
+3. Cuando estás a menos de la distancia de *Aviso de llegada* (por defecto 0,05 m), el panel se pone verde y el celular **vibra**.
+
+Con la posición activa la pantalla queda encendida (se puede cambiar en Posición → Opciones).
+
+## 7. Tomar puntos
+
+1. **Puntos** → escribí nombre y código (opcionales: el nombre se numera solo, P1, P2…).
+2. Elegí **Instantánea** o **Promedio 5 / 10 / 30 s** → **Tomar punto**.
+3. Cada punto guarda calidad, precisión y Z. Si no estaba en **RTK FIX**, la app te avisa.
+4. **Exportar:** elegí **CSV**, **DXF** o **KML** → **Compartir** (WhatsApp, Drive, mail) o **Guardar en el celular**.
+   - El CSV usa `;` y coma decimal, y se abre directo en Excel.
+   - El DXF trae las capas PUNTOS_MEDIDOS y PUNTOS_NOMBRES.
+
+Los puntos quedan guardados en el celular aunque cierres la app. Guardan latitud y longitud, así que si cambiás de sistema se recalculan solos.
+
+## 8. Medir
+
+**Medir** → tocá puntos del plano (se enganchan a los vértices). Muestra la distancia, el azimut, ΔX y ΔY del tramo, y con 3 puntos o más, el perímetro y la superficie. **Borrar medición** para empezar de nuevo.
+
+## 9. Fondo satelital y Google Earth
+
+- **Más → Fondo del plano:** *Satélite* o *Calles*, con la intensidad regulable. Necesita internet y que el sistema de coordenadas sea el correcto.
+- **Más → Abrir el plano en Google Earth:** exporta el plano en KML (cada capa en una carpeta) y lo abre en Google Earth. **Compartir KML** lo manda por WhatsApp, Drive, etc.
+
+## 10. ARBA
+
+**Más → Buscar parcela en ARBA** → partido-partida (ej. `074-080368`). Muestra la parcela sobre el plano, la latitud y longitud para copiar, los vértices en tu sistema, **Ir con GPS** y **Abrir en Maps**.
+
+## 11. Trabajos (base de Notion)
+
+**Conectar (una sola vez):**
+
+1. En la computadora, entrá a <https://www.notion.so/profile/integrations> → **Nueva integración** → tipo *Interna*, en tu espacio de trabajo. Ponele de nombre "Visor DXF".
+2. Copiá la **clave secreta** (empieza con `ntn_`).
+3. En Notion, abrí la base **Gestión de trámites** → menú **···** → **Conexiones** → agregá "Visor DXF".
+4. En la app: **Trabajos** → pegá la clave → **Conectar**. La base ya viene cargada.
+
+**Usarla:** buscá por cliente, partida o trámite, o filtrá por estado. Cada trabajo muestra el estado y el estado del SIC (la columna que completa Claude). Tiene los botones **Ver parcela en ARBA**, **Llamar** y **Abrir en Notion**. La app solo lee la base: no cambia nada. Si no hay internet, muestra la última copia guardada.
+
+**Cargar una devolución:**
+
+1. Abrí el trabajo → **Cargar devolución**. También está **Cargar devolución sin trabajo asociado** al final de la lista.
+2. Elegí quién la devolvió y escribí las observaciones del visador.
+3. **Adjuntar fotos o PDF** de la devolución.
+4. **Enviar a Claude:** se abre la app de Claude con el texto armado (datos del trámite y observaciones) y los adjuntos. Mandalo y lo sumo al proyecto de previsado. El texto también queda copiado por si querés pegarlo en otro lado.
+
+## 12. Otras opciones
+
+- **Más → Fondo claro / oscuro.**
+- **Copiar coordenadas:** al tocar una entidad, copia la lista de vértices separada por tabulaciones, lista para pegar en Excel.
+
+---
+
+*Visor DXF · desarrollado por Joaquín M. Otero, Ingeniero Agrimensor.*

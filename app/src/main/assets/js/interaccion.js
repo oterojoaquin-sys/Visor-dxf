@@ -1,20 +1,20 @@
-/* Visor DXF · Toque, selección de entidades, medición y gestos */
+/* Visor DXF · Otero — Toque, selección de entidades, medición y gestos */
 /* ---------- interacción ---------- */
-const fmt=v=>v.toLocaleString('es-AR',{minimumFractionDigits:3,maximumFractionDigits:3});
 const u=()=>D&&D.unit?' '+D.unit:'';
-function dms(a){a=((a%360)+360)%360;let d=Math.floor(a),m=Math.floor((a-d)*60),s=((a-d)*60-m)*60;if(s>=59.995){s=0;m++}if(m>=60){m=0;d++}return `${d}°${String(m).padStart(2,'0')}'${s.toFixed(2).padStart(5,'0')}"`}
 function pick(x,y){let X=wx(x),Y=wy(y),best=(18/view.k)**2,s=false;const S=D.snaps;
   for(let i=0;i<S.length;i+=2){const dx=S[i]-X,dy=S[i+1]-Y,d=dx*dx+dy*dy;if(d<best){best=d;X=S[i];Y=S[i+1];s=true}}
   if(s){const S2=[X,Y];return [S2[0],S2[1],true]}return [wx(x),wy(y),false]}
 const out=$('out');
 function tap(x,y){if(!D)return;
   if(measure){const [X,Y]=pick(x,y);mark=null;mpts.push([X,Y]);showMeas();req();return}
-  const q=hit(x,y);if(!q){sel=null;selV=null;const [X,Y,s]=pick(x,y);mark=[X,Y];
-    out.innerHTML=`<b>X</b> ${fmt(X)} &nbsp; <b>Y</b> ${fmt(Y)}${s?' · vértice':' · (no hay entidad acá)'}`;updGL();req();return}
-  mark=null;sel=q;showSel(wx(x),wy(y));updGL();req()}
+  const q=hit(x,y);if(!q){sel=null;selRows=[];const [X,Y,s]=pick(x,y);mark=[X,Y];
+    out.innerHTML=`<b>X</b> ${fmt(X)} &nbsp; <b>Y</b> ${fmt(Y)}${s?' · vértice':' · (no hay entidad acá)'}<br><button id="bRep">Replantear este punto</button>${selV?'<button id="bSinDest">Quitar destino</button>':''}`;
+    $('bRep').onclick=()=>{selV=[X,Y,s?'Vértice':'Punto'];mark=null;actualizarNav();req();toast('Destino de replanteo marcado')};
+    if($('bSinDest'))$('bSinDest').onclick=()=>{selV=null;mark=null;out.textContent='Sin destino de replanteo.';actualizarNav();req()};
+    actualizarNav();req();return}
+  mark=null;sel=q;showSel(wx(x),wy(y));actualizarNav();req()}
 
 /* ---------- selección de entidades ---------- */
-let sel=null,selV=null,selRows=[];
 function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));const ex=ax+t*dx-px,ey=ay+t*dy-py;return ex*ex+ey*ey}
 function hit(x,y){const X=wx(x),Y=wy(y),tol=16/view.k;let best=tol*tol,bq=null;
   for(const q of D.prims){const b=q.b;if(!q.I||!q.lo.on||X<b[0]-tol||X>b[2]+tol||Y<b[1]-tol||Y>b[3]+tol)continue;const p=q.p;let d;
@@ -29,7 +29,6 @@ function hit(x,y){const X=wx(x),Y=wy(y),tol=16/view.k;let best=tol*tol,bq=null;
     const x0=t.ha===1?-w/2:t.ha===2?-w:0,y0=t.va===3?-hh:t.va===2?-hh/2:t.va===1?0:-hh+t.h;
     if(lx>=x0-tol&&lx<=x0+w+tol&&ly>=y0-tol&&ly<=y0+hh+tol)return t}
   return null}
-const fc=v=>v.toFixed(3).replace('.',',');
 function showSel(X,Y){const I=sel.I,rows=[];
   if(I.c)rows.push(['Centro',I.c[0],I.c[1]]);
   (I.v||[]).forEach((p,i)=>rows.push([I.t==='Punto'?'Punto':I.t==='Texto'?'Inserción':'P'+(i+1),p[0],p[1]]));
@@ -42,17 +41,12 @@ function showSel(X,Y){const I=sel.I,rows=[];
   else if(I.r)ex=`Radio <b>${fmt(I.r)}${u()}</b>`;
   else if(I.t==='Texto')ex=`“${esc(I.s)}”`;
   out.innerHTML=`<b>${esc(I.t)}</b> · capa ${esc(I.L)}${I.B?' · bloque '+esc(I.B):''}${ex?'<br>'+ex:''}`+
-    (rows.length?`<table>${rows.slice(0,400).map((r,k)=>`<tr data-k="${k}"><td>${esc(r[0])}</td><td><b>X</b> ${fmt(r[1])}</td><td><b>Y</b> ${fmt(r[2])}</td></tr>`).join('')}</table>${rows.length>400?'<small>Se muestran 400 vértices de '+rows.length+'</small><br>':''}<button id="bCopy">Copiar coordenadas</button>`:'');
+    (rows.length?`<table>${rows.slice(0,400).map((r,k)=>`<tr data-k="${k}"><td>${esc(r[0])}</td><td><b>X</b> ${fmt(r[1])}</td><td><b>Y</b> ${fmt(r[2])}</td></tr>`).join('')}</table>${rows.length>400?'<small>Se muestran 400 vértices de '+rows.length+'</small><br>':''}<button id="bCopy">Copiar coordenadas</button><br><small>Destino de replanteo: el vértice marcado con círculo. Tocá una fila para cambiarlo.</small>`:'');
   const tb=out.querySelector('table');if(tb)tb.onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;const r=rows[+tr.dataset.k];if(!r)return;
-    selV=[r[1],r[2],r[0]];view.ox=r[1];view.oy=r[2];updGL();req()};
-  const b=$('bCopy');if(b)b.onclick=()=>copy(rows.map(r=>`${r[0]}\t${fc(r[1])}\t${fc(r[2])}`).join('\n'),b)}
-function copy(t,b){let ok=false;try{if(window.Android&&Android.copy){Android.copy(t);ok=true}}catch{}
-  const done=()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar coordenadas',1500)};
-  if(ok)return done();try{navigator.clipboard.writeText(t).then(done,()=>b.textContent='No se pudo copiar')}catch{b.textContent='No se pudo copiar'}}
-
-
+    selV=[r[1],r[2],r[0]];view.ox=r[1];view.oy=r[2];actualizarNav();req()};
+  const b=$('bCopy');if(b)b.onclick=()=>copiar(rows.map(r=>`${r[0]}\t${fc(r[1])}\t${fc(r[2])}`).join('\n'),b)}
 /* ---------- medir y gestos táctiles ---------- */
-function showMeas(){const n=mpts.length;if(!n){out.textContent='Medir: tocá puntos del plano (se enganchan a vértices).';return}
+function showMeas(){const n=mpts.length;if(!n){out.textContent='Medir: tocá puntos del plano (se enganchan a vértices). Muestra distancia, azimut, perímetro y superficie.';return}
   if(n===1){out.innerHTML=`Punto 1: <b>X</b> ${fmt(mpts[0][0])} <b>Y</b> ${fmt(mpts[0][1])}. Tocá el siguiente.`;return}
   let L=0,A=0;for(let i=1;i<n;i++)L+=Math.hypot(mpts[i][0]-mpts[i-1][0],mpts[i][1]-mpts[i-1][1]);
   const a=mpts[n-2],b=mpts[n-1],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),az=Math.atan2(dx,dy)/DEG;
@@ -60,7 +54,7 @@ function showMeas(){const n=mpts.length;if(!n){out.textContent='Medir: tocá pun
   if(n>2){for(let i=0;i<n;i++){const p=mpts[i],q=mpts[(i+1)%n];A+=p[0]*q[1]-q[0]*p[1]}
     const P=L+Math.hypot(mpts[0][0]-b[0],mpts[0][1]-b[1]);s+=`<br>Perímetro ${fmt(P)}${u()} · Superficie <b>${fmt(Math.abs(A)/2)}${u()?u()+'²':''}</b>`}
   else s+=`<br>Total ${fmt(L)}${u()}`;
-  out.innerHTML=s+'</span>'}
+  out.innerHTML=s+'</span><br><button id="bClr">Borrar medición</button>';$('bClr').onclick=()=>{mpts=[];showMeas();req()}}
 
 const ptr=new Map();let tp=null;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.offsetX,e.offsetY]);tp=ptr.size===1?{x:e.offsetX,y:e.offsetY,t:Date.now()}:null});

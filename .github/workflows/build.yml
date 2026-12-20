@@ -20,7 +20,7 @@ jobs:
         with: { name: VisorDXF-apk, path: VisorDXF.apk }
       - name: Publicar en Releases
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
-        run: gh release create "v1.${{ github.run_number }}" VisorDXF.apk --title "Visor DXF v1.${{ github.run_number }}" --notes "Tocá VisorDXF.apk para descargarlo e instalarlo."
+        run: gh release create "v2.${{ github.run_number }}" VisorDXF.apk --title "Visor DXF 2.0 (compilación ${{ github.run_number }})" --notes "Visor DXF · Joaquín M. Otero, Ingeniero Agrimensor. Tocá VisorDXF.apk para descargarlo e instalarlo."
       - name: Guardar APK en la rama apk
         run: |
           mkdir out && cp VisorDXF.apk out/ && cd out && git init -q && git checkout -q -b apk

@@ -1,4 +1,4 @@
-/* Visor DXF · Plano de ejemplo que se muestra al abrir */
+/* Visor DXF · Otero — Plano de ejemplo que se muestra al abrir */
 /* ---------- plano de ejemplo ---------- */
 function sample(){const o=[],a=(...kv)=>{for(let i=0;i<kv.length;i+=2)o.push(kv[i],kv[i+1])};
   const X=5620000,Y=6170000;

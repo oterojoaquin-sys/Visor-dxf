@@ -23,7 +23,8 @@ Uso:
 - Los DWG no se abren: guardarlos como DXF desde el CAD
   o convertirlos con ODA File Converter (gratis, en la PC).
 
-Para modificar el visor: el código está en app/src/main/assets/index.html.
+Para modificar el visor: el código está en app/src/main/assets (ver ARQUITECTURA.md).
+Manual de uso: MANUAL.md.
 
 Opción sin instalar nada en la PC (GitHub):
 1. Crear una cuenta gratis en github.com y un repositorio nuevo.
