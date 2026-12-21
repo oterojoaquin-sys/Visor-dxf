@@ -542,6 +542,19 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public boolean hasPending() { return pendingData != null; }
+        /** Lee un archivo propio de la app (solo carpeta lib/, p. ej. el lector DWG en WebAssembly) y lo devuelve en base64. */
+        @JavascriptInterface public String asset(String path) {
+            if (path == null || !path.startsWith("lib/") || path.contains("..")) return "";
+            try (InputStream in = getAssets().open(path)) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
+        }
         /** Pedido HTTP GET solo a servicios permitidos (hoy: ARBA). Responde en window.__http(id, código, base64). */
         @JavascriptInterface public void http(final String url, final String id) {
             final String sid = id.replaceAll("[^A-Za-z0-9]", "");

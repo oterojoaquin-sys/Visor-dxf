@@ -15,14 +15,15 @@ function layList(){if(!D)return;const ls=[...D.layers.values()].filter(l=>l.n).s
 
 /* ---------- abrir archivo ---------- */
 const msg=(t)=>{const m=$('msg');m.textContent=t||'';m.style.display=t?'block':'none'};
-function load(txt,name){try{D=parse(txt);mpts=[];mark=null;sel=null;selV=null;selRows=[];$('fn').textContent=name;
-  if(!D.prims.length&&!D.texts.length){msg('El archivo no tiene entidades visibles en el espacio modelo.')}else msg('');
+function load(txt,name){try{D=parse(txt);mpts=[];mark=null;sel=null;selV=null;selRows=[];$('fn').textContent=name;msg('');
+  if(!D.prims.length&&!D.texts.length){if(D.layouts.length){D=D.layouts[0];toast('El espacio modelo está vacío: se muestra el layout '+D.name,4000)}else msg('El archivo no tiene entidades visibles.')}
+  espTabs();
   layList();fit();actualizarNav();out.textContent=`${D.prims.length+D.texts.length} entidades · ${[...D.layers.values()].filter(l=>l.n).length} capas${D.unit?' · unidades: '+D.unit:''}`}
   catch(err){msg('No se pudo leer el archivo: '+err.message)}}
 $('bOpen').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';msg('Leyendo '+f.name+'…');openBuf(await f.arrayBuffer(),f.name)};
 function openBuf(buf,name){const h=new TextDecoder('latin1').decode(new Uint8Array(buf,0,Math.min(32,buf.byteLength)));
-  if(/^AC10\d\d/.test(h)){msg('Este archivo es DWG ('+h.slice(0,6)+'). El visor abre DXF: guardalo como DXF desde tu programa CAD (Guardar como → DXF) o convertilo gratis con ODA File Converter en la PC.');return}
+  if(/^AC1\d\d\d/.test(h)){abrirDwg(buf,name,h.slice(0,6));return}
   if(h.startsWith('AutoCAD Binary DXF')){msg('Es un DXF binario. Volvé a exportarlo como DXF de texto (ASCII).');return}
   let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{txt=new TextDecoder('windows-1252').decode(buf)}
   setTimeout(()=>load(txt,name),30)}
@@ -49,3 +50,12 @@ function iniciarMas(){const fs=$('fondoSel'),pint=()=>{for(const b of fs.childre
 
 $('fAjustar').onclick=fit;
 new ResizeObserver(()=>{const f=!cv.width;resize();if(f)fit()}).observe(cv);
+
+/* ---------- espacio modelo y layouts ---------- */
+function espTabs(){const e=$('esp');if(!D){e.hidden=true;return}const M=D.paper?D.model:D;
+  if(!M.layouts||!M.layouts.length){e.hidden=true;return}e.hidden=false;
+  e.innerHTML=[M,...M.layouts].map((S,i)=>`<button data-i="${i-1}" aria-pressed="${S===D}">${esc(i?S.name:'Modelo')}</button>`).join('');
+  e.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const i=+b.dataset.i,S=i<0?M:M.layouts[i];if(S&&S!==D)verEspacio(S)}}
+function verEspacio(S){D=S;mpts=[];mark=null;sel=null;selV=null;selRows=[];espTabs();fit();
+  out.textContent=S.paper?`Layout ${S.name} · ${S.vps.length} ventana${S.vps.length===1?'':'s'} al modelo. Las coordenadas que se leen acá son del papel.`:`Espacio modelo · ${S.prims.length+S.texts.length} entidades`;
+  if(measure)showMeas();req()}

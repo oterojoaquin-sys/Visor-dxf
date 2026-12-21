@@ -26,15 +26,41 @@ function parse(txt){
     if(sec==='HEADER'){if(c===9)hv=v.trim();else if(hv&&!(hv in hdr))hdr[hv]=v.trim();continue}
     if(r)r.g.push([c,v]);
   }
-  const layers=new Map(),blocks=new Map(),top=[];let blk=null;
+  const layers=new Map(),blocks=new Map(),top=[],paper=[],brs=[],lays=new Map(),layH=new Map();let blk=null;
   for(const r of recs){
-    if(r.sec==='TABLES'){if(r.t==='LAYER'){const n=str(r,2).trim(),c=num(r,62,7),tc=str(r,420,'');
-      layers.set(n,{name:n,color:tc?rgb(+tc):aci(c),on:c>=0&&!(num(r,70,0)&1),n:0})}continue}
+    if(r.sec==='TABLES'){if(r.t==='LAYER'){const n=str(r,2).trim(),c=num(r,62,7),tc=str(r,420,'');layH.set(str(r,5).trim(),n);
+      layers.set(n,{name:n,color:tc?rgb(+tc):aci(c),on:c>=0&&!(num(r,70,0)&1),n:0})}
+      else if(r.t==='BLOCK_RECORD')brs.push({name:str(r,2).trim(),h:str(r,5).trim(),lay:str(r,340).trim()});continue}
     if(r.sec==='BLOCKS'){if(r.t==='BLOCK'){blk={name:str(r,2).trim(),bx:num(r,10),by:num(r,20),ents:[]};blocks.set(blk.name,blk)}
       else if(r.t==='ENDBLK')blk=null;else if(blk)blk.ents.push(r);continue}
-    if(r.sec==='ENTITIES'&&num(r,67,0)!==1)top.push(r);
+    if(r.sec==='ENTITIES'){if(num(r,67,0)===1)paper.push(r);else top.push(r);continue}
+    if(r.sec==='OBJECTS'&&r.t==='LAYOUT'){const ns=r.g.filter(q=>q[0]===1).map(q=>q[1].trim()).filter(Boolean);
+      lays.set(str(r,5).trim(),{name:ns[ns.length-1]||'',tab:num(r,71,99),lim:[num(r,10),num(r,20),num(r,11),num(r,21)]})}
   }
-  return build(group(top),blocks,layers,hdr);
+  const model=build(group(top),blocks,layers,hdr);model.name='Modelo';model.layouts=espacios(paper,brs,lays,layH,blocks,layers,hdr,model);
+  return model;
+}
+/* Layouts (espacio papel): cada *Paper_Space es una presentación con sus ventanas gráficas */
+function duenio(r){let dentro=false;for(const [c,v] of r.g){if(c===102)dentro=v.trim().startsWith('{');else if(c===330&&!dentro)return v.trim()}return ''}
+function espacios(paper,brs,lays,layH,blocks,layers,hdr,model){
+  const pbr=brs.filter(b=>/^\*paper_space/i.test(b.name)),out=[];
+  if(!pbr.length&&paper.length)pbr.push({name:'*Paper_Space',h:'',lay:''});
+  const act=(pbr.find(b=>b.name.toLowerCase()==='*paper_space')||pbr[0]||{}).h,por=new Map();
+  for(const r of paper){let h=duenio(r);if(!pbr.some(b=>b.h===h))h=act;if(!por.has(h))por.set(h,[]);por.get(h).push(r)}
+  pbr.forEach((b,i)=>{const L=lays.get(b.lay),bk=blocks.get(b.name);
+    const list=[...(por.get(b.h)||[]),...(bk?bk.ents:[])];
+    const vps=list.filter(r=>r.t==='VIEWPORT').map(r=>({cx:num(r,10),cy:num(r,20),w:num(r,40),h:num(r,41),vcx:num(r,12),vcy:num(r,22),vh:num(r,45),tx:num(r,17),ty:num(r,27),tw:num(r,51,0)*DEG,
+      st:num(r,68,1),id:num(r,69,2),fz:new Set(r.g.filter(q=>q[0]===341).map(q=>layH.get(q[1].trim())).filter(Boolean))}))
+      .filter(v=>v.id!==1&&v.st!==0&&v.w>0&&v.h>0&&v.vh>0);
+    const S=build(group(list.filter(r=>r.t!=='VIEWPORT')),blocks,layers,hdr);
+    if(!S.prims.length&&!S.texts.length&&!vps.length)return;
+    S.paper=true;S.model=model;S.vps=vps;S.name=(L&&L.name)||('Layout '+(i+1));S.tab=L?L.tab:99+i;
+    S.lim=L&&L.lim[2]>L.lim[0]&&L.lim[3]>L.lim[1]?L.lim:null;
+    const bb=S.bb,ext=(x,y)=>{bb[0]=Math.min(bb[0],x);bb[1]=Math.min(bb[1],y);bb[2]=Math.max(bb[2],x);bb[3]=Math.max(bb[3],y)};
+    for(const v of vps){ext(v.cx-v.w/2,v.cy-v.h/2);ext(v.cx+v.w/2,v.cy+v.h/2)}
+    if(S.lim){ext(S.lim[0],S.lim[1]);ext(S.lim[2],S.lim[3])}
+    out.push(S)});
+  return out.sort((a,b)=>a.tab-b.tab);
 }
 function group(list){const out=[];let pl=null;for(const r of list){
   if(r.t==='VERTEX'){if(pl)pl.verts.push(r);continue}

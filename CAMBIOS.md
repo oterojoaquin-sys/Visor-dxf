@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.1
+- Abre archivos DWG (R13 a 2018 y posteriores con formato 2018) sin internet: LibreDWG en WebAssembly los convierte a DXF dentro del celular. También aparece en "Abrir con" para .dwg.
+- Espacio modelo y layouts: pestañas arriba del plano para pasar del modelo a cada layout. Los layouts muestran la hoja, las ventanas gráficas con el modelo (escala, centro, objetivo y giro de la vista, capas congeladas por ventana) y lo dibujado en el papel. Vale para DXF y DWG.
+- En los layouts se apagan el fondo satelital, la posición y los puntos (son coordenadas del papel, no del terreno).
+
 ## 2.0
 - Marca Otero: ícono, pantalla de inicio, encabezado, Acerca de y archivos exportados.
 - Interfaz nueva: barra inferior (Capas, Medir, Posición, Puntos, Trabajos, Más), franja de estado de la posición, panel de replanteo con flecha.

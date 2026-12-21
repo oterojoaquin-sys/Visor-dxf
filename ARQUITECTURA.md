@@ -14,9 +14,11 @@ app/src/main/
 └── assets/                              ← la app en sí (HTML + JS, funciona sin internet)
     ├── index.html        ← pantalla: encabezado con la marca, franja de estado, paneles, barra inferior
     ├── img/              ← marca Otero (marca.svg, isotipo.svg)
+    ├── lib/              ← LibreDWG en WebAssembly (de mlightcad/libredwg-web v0.9.16, GPL-3.0): libredwg-web.js adaptado a script común + libredwg-web.wasm
     └── js/
         ├── estado.js       estado compartido, configuración guardada y utilidades
-        ├── dxf.js          lectura del DXF y armado de la geometría (colores ACI, bloques, cotas)
+        ├── dxf.js          lectura del DXF y armado de la geometría (colores ACI, bloques, cotas) + layouts y ventanas gráficas
+        ├── dwg.js          DWG → DXF con LibreDWG (carga diferida la primera vez que se abre un DWG)
         ├── proyeccion.js   Gauss-Krüger POSGAR / Campo Inchauspe / meridiano propio, UTM (directa e inversa)
         ├── fondo.js        fondo satelital / calles debajo del plano
         ├── dibujo.js       dibujo en pantalla (zoom, capas, resaltados, posición, puntos, parcela ARBA)
@@ -40,6 +42,7 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 | `hasPending / pendingName / pendingData` | archivo recibido por "Abrir con" o "Compartir" |
 | `startGps / stopGps` | GPS nativo → llama a `window.__gps(lat, lon, precisión)` |
 | `copy(texto)` | copiar al portapapeles |
+| `asset(ruta)` | lee un archivo de `assets/lib/` en base64 (el .wasm del lector DWG) |
 | `http(url, id)` | GET a servicios permitidos (ARBA) → `window.__http(id, código, base64)` |
 | `openUrl(url)` | abrir `geo:`, `https:`, `tel:` o la configuración web del receptor (IP local) |
 | `rxConnect(tipo, dirección, puerto) / rxClose` | receptor RTK por `bt` o `tcp` → `window.__nmea(líneas)` y `window.__recep(estado, mensaje)` |
@@ -53,3 +56,9 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 
 Cada push a `main` compila en GitHub Actions (`.github/workflows/build.yml`):
 chequea la sintaxis de los JS, arma el APK, lo publica en *Releases* y en la rama `apk`.
+
+## Modelo y layouts
+
+`parse()` devuelve el espacio modelo con `layouts`: un objeto por cada `*Paper_Space` con sus entidades de papel, ventanas gráficas
+(`vps`: centro y tamaño en el papel, centro y alto de la vista, objetivo, giro, capas congeladas) y límites de la hoja.
+`D` apunta al espacio que se está mirando; en un layout `D.paper` es verdadero y `D.model` es el modelo.
