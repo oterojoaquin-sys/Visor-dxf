@@ -64,6 +64,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #fabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
 #attr{position:absolute;left:8px;bottom:6px;font-size:10px;color:#fff;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:4px;z-index:2}
 #attr[hidden]{display:none}
+#bFalta{position:absolute;left:10px;right:68px;bottom:14px;display:flex;align-items:center;gap:8px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;z-index:3}#bFalta[hidden]{display:none}#bFalta span{flex:1;overflow-wrap:anywhere}
 #agua{position:absolute;left:10px;top:10px;width:26px;opacity:.35;pointer-events:none;z-index:1}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:9;display:none;max-width:90%;text-align:center}
 
@@ -119,7 +120,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
   <svg class="iso" viewBox="0 0 249 262" aria-hidden="true"><path fill-rule="evenodd" d="M132.33,106.0 L92.0,146.33 L92.0,147.0 L134.67,189.67 L135.33,189.67 L175.67,149.33 L175.67,148.33 L133.33,106.0ZM180.33,59.0 L179.0,59.0 L146.33,92.33 L195.0,140.67 L197.0,143.67 L198.0,147.0 L197.67,151.67 L196.0,155.33 L141.67,209.67 L139.33,211.0 L133.33,211.67 L130.67,211.0 L127.33,209.0 L78.33,160.0 L46.0,192.33 L46.0,193.33 L97.67,244.67 L111.0,254.67 L116.67,257.67 L125.0,260.67 L130.67,261.67 L140.0,261.67 L148.67,259.67 L158.0,255.33 L170.33,246.67 L233.67,183.33 L239.67,175.33 L243.67,168.67 L247.67,158.33 L249.0,149.67 L248.67,142.67 L247.67,137.67 L245.67,131.67 L242.33,125.0 L238.0,118.33 L230.67,109.33ZM148.33,0.0 L147.33,0.0 L0.0,147.33 L0.0,148.67 L32.0,180.33 L32.67,180.33 L180.33,32.67 L180.33,32.0Z"/></svg>
   <div class="tt"><h1>Visor DXF<small>OTERO</small></h1><span id="fn">Plano de ejemplo</span></div>
   <button id="bOpen">Abrir</button>
-  <input id="file" type="file" hidden>
+  <input id="file" type="file" multiple hidden>
 </header>
 <div id="est" hidden><span id="estQ">—</span><span id="estTx"></span></div>
 
@@ -128,6 +129,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
   <nav id="esp" hidden aria-label="Espacio modelo y layouts"></nav>
   <img id="agua" src="img/isotipo.svg" alt="">
   <div id="msg"></div>
+  <div id="bFalta" hidden><span></span><button id="bFaltaE" class="chico">Elegir foto</button><button id="bFaltaX" class="chico" aria-label="Cerrar">×</button></div>
   <div id="attr" hidden></div>
   <div id="fabs">
     <button id="fCentro" title="Centrar en mi posición" aria-label="Centrar en mi posición" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
@@ -215,6 +217,11 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
       <div class="seg" id="fondoSel"><button data-b="">Sin fondo</button><button data-b="sat">Satélite</button><button data-b="osm">Calles</button></div>
       <label for="fondoOp">Intensidad del fondo</label><input type="range" id="fondoOp" min="20" max="100" value="80">
       <p class="nota">El fondo se ubica con el sistema de coordenadas elegido en Posición: el plano tiene que estar georreferenciado. Necesita internet.</p>
+      <h3>Foto del plano</h3>
+      <p class="nota" id="fotoSt"></p>
+      <div class="bts"><button id="bFoto">Elegir la foto</button></div>
+      <label for="fotoOp">Intensidad de la foto</label><input type="range" id="fotoOp" min="10" max="100" value="100">
+      <p class="nota">Es la ortofoto insertada en el DXF. Para que aparezca sola, abrí el ZIP con el DXF y la foto, o elegí los dos archivos juntos.</p>
       <h3>Google Earth</h3>
       <div class="bts"><button id="kAbrir">Abrir el plano en Google Earth</button><button id="kComp">Compartir KML</button></div>
       <h3>Ir a coordenadas</h3>
@@ -249,6 +256,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 <script src="js/dxf.js"></script>
 <script src="js/proyeccion.js"></script>
 <script src="js/fondo.js"></script>
+<script src="js/imagen.js"></script>
 <script src="js/dibujo.js"></script>
 <script src="js/interaccion.js"></script>
 <script src="js/posicion.js"></script>

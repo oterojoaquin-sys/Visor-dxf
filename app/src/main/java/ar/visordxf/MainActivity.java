@@ -26,7 +26,10 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -44,6 +47,8 @@ import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -63,6 +68,8 @@ public class MainActivity extends Activity {
     private volatile String pendingName = null;
     private volatile String pendingData = null;
     private boolean pageReady = false;
+    private Fotos fotos;
+    private static final String HOST_FOTOS = "foto.visordxf";
     private static final int PERM_GPS = 2;
     private static final int GUARDAR = 3;
     private static final int ADJUNTAR = 4;
@@ -435,6 +442,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        fotos = new Fotos(getCacheDir());
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -447,6 +455,13 @@ public class MainActivity extends Activity {
                 pageReady = true;
                 notifyPage();
             }
+            /** Mosaicos de las fotos del plano: https://foto.visordxf/id/nivel/x/y (no sale a internet). */
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
+                if (!HOST_FOTOS.equals(q.getUrl().getHost())) return null;
+                InputStream in = fotos.tesela(q.getUrl().getPath());
+                if (in == null) return new WebResourceResponse("text/plain", "utf-8", 404, "No encontrado", null, new java.io.ByteArrayInputStream(new byte[0]));
+                return new WebResourceResponse("image/jpeg", null, in);
+            }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -456,8 +471,9 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Elegí un archivo DXF"), PICK);
+                    startActivityForResult(Intent.createChooser(i, "Elegí el plano (y su foto) o un ZIP con los dos"), PICK);
                 } catch (Exception e) {
                     chooser = null;
                     return false;
@@ -478,25 +494,78 @@ public class MainActivity extends Activity {
 
     private void handleIntent(Intent intent) {
         if (intent == null) return;
-        Uri uri = null;
-        if (Intent.ACTION_VIEW.equals(intent.getAction())) uri = intent.getData();
-        else if (Intent.ACTION_SEND.equals(intent.getAction())) uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-        if (uri == null) return;
-        final Uri u = uri;
+        ArrayList<Uri> us = new ArrayList<>();
+        if (Intent.ACTION_VIEW.equals(intent.getAction())) { if (intent.getData() != null) us.add(intent.getData()); }
+        else if (Intent.ACTION_SEND.equals(intent.getAction())) { Uri u = intent.getParcelableExtra(Intent.EXTRA_STREAM); if (u != null) us.add(u); }
+        else if (Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) { ArrayList<Uri> l = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM); if (l != null) us.addAll(l); }
+        if (!us.isEmpty()) recibir(us);
+    }
+
+    /* ======================= recibir planos, fotos y ZIP ======================= */
+    /** Lo que trae una tanda de archivos: a lo sumo un plano, más fotos y archivos de ubicación. */
+    private static class Tanda {
+        byte[] plano;
+        String nombre;
+        int fotos = 0;
+        final ArrayList<String[]> mundos = new ArrayList<>();
+        final ArrayList<String> errores = new ArrayList<>();
+    }
+
+    private void recibir(final List<Uri> us) {
         new Thread(() -> {
-            try (InputStream in = getContentResolver().openInputStream(u)) {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buf = new byte[65536];
-                int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                pendingData = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
-                pendingName = displayName(u);
-                runOnUiThread(this::notifyPage);
-            } catch (Exception e) {
-                pendingName = null;
-                pendingData = null;
+            Tanda t = new Tanda();
+            for (Uri u : us) {
+                String n = displayName(u);
+                try (BufferedInputStream in = new BufferedInputStream(getContentResolver().openInputStream(u), 65536)) {
+                    in.mark(16);
+                    int a = in.read(), b = in.read(), c = in.read(), d = in.read();
+                    in.reset();
+                    if (a == 'P' && b == 'K' && c == 3 && d == 4) leerZip(in, t);
+                    else {
+                        if (a == 0xFF && b == 0xD8 && !Fotos.esFoto(n)) n += ".jpg";
+                        else if (a == 0x89 && b == 'P' && c == 'N' && !Fotos.esFoto(n)) n += ".png";
+                        clasificar(n, in, t);
+                    }
+                } catch (Exception | OutOfMemoryError e) { t.errores.add("No se pudo abrir " + n + "."); }
             }
+            for (String[] m : t.mundos) fotos.mundo(m[0], m[1]);
+            if (t.plano != null) {
+                pendingName = t.nombre;
+                pendingData = Base64.encodeToString(t.plano, Base64.NO_WRAP);
+            } else if (t.fotos == 0 && t.errores.isEmpty()) t.errores.add("No se encontró un plano DXF o DWG ni una foto.");
+            runOnUiThread(this::notifyPage);
+            if (t.fotos > 0) js("window.__fotos&&window.__fotos(" + t.fotos + "," + (t.plano != null) + ")");
+            if (!t.errores.isEmpty()) js("window.__recibirErr&&window.__recibirErr(" + JSONObject.quote(t.errores.get(0)) + ")");
+            if (t.fotos > 0) fotos.preparar();
         }).start();
+    }
+
+    private void leerZip(InputStream in, Tanda t) throws IOException {
+        ZipInputStream z = new ZipInputStream(in);
+        ZipEntry e;
+        while ((e = z.getNextEntry()) != null) {
+            if (e.isDirectory()) continue;
+            String n = e.getName();
+            n = n.substring(Math.max(n.lastIndexOf('/'), n.lastIndexOf('\\')) + 1);
+            String l = n.toLowerCase(Locale.ROOT);
+            if (n.startsWith(".") || e.getName().startsWith("__MACOSX")) continue;
+            if (l.endsWith(".dxf") || l.endsWith(".dwg") || Fotos.esFoto(n) || Fotos.esMundo(n)) clasificar(n, z, t);
+        }
+    }
+
+    private void clasificar(String nombre, InputStream in, Tanda t) throws IOException {
+        String l = nombre.toLowerCase(Locale.ROOT);
+        if (Fotos.esFoto(nombre)) {
+            try { fotos.agregar(nombre, in); t.fotos++; } catch (IOException e) { t.errores.add(e.getMessage()); }
+            return;
+        }
+        if (l.endsWith(".tif") || l.endsWith(".tiff")) { t.errores.add("Android no lee fotos TIFF: guardala como JPG."); return; }
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        Fotos.copiar(in, o);
+        if (Fotos.esMundo(nombre)) { t.mundos.add(new String[]{nombre, o.toString("ISO-8859-1")}); return; }
+        if (t.plano != null) { t.errores.add("Venía más de un plano: se abrió " + t.nombre + "."); return; }
+        t.plano = o.toByteArray();
+        t.nombre = nombre;
     }
 
     private void notifyPage() {
@@ -529,10 +598,14 @@ public class MainActivity extends Activity {
         }
         if (req == ADJUNTAR) { if (res == RESULT_OK && data != null) copiarAdjuntos(data); return; }
         if (req != PICK || chooser == null) return;
-        Uri[] r = null;
-        if (res == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
-        chooser.onReceiveValue(r);
+        /* Los archivos se leen acá (no en la página) para poder abrir ZIP y fotos grandes */
+        chooser.onReceiveValue(null);
         chooser = null;
+        if (res != RESULT_OK || data == null) return;
+        ArrayList<Uri> us = new ArrayList<>();
+        if (data.getClipData() != null) for (int k = 0; k < data.getClipData().getItemCount(); k++) us.add(data.getClipData().getItemAt(k).getUri());
+        else if (data.getData() != null) us.add(data.getData());
+        if (!us.isEmpty()) { js("msg('Leyendo…')"); recibir(us); }
     }
 
     @Override
@@ -613,6 +686,8 @@ public class MainActivity extends Activity {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("Coordenadas", t));
         }
+        /** Fotos cargadas: [{id,n,w,h,max,mundo}] */
+        @JavascriptInterface public String fotos() { return fotos.lista(); }
         @JavascriptInterface public String pendingName() { return pendingName; }
         @JavascriptInterface public String pendingData() {
             String d = pendingData;

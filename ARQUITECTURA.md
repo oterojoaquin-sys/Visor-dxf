@@ -10,6 +10,7 @@ App Android sin publicidad para ver planos DXF, pensada para agrimensura.
 app/src/main/
 ├── java/ar/visordxf/MainActivity.java   ← "cáscara" Android: WebView, abrir archivos, GPS, receptor RTK (Bluetooth/WiFi), compartir/guardar, HTTP
 ├── java/ar/visordxf/Archivos.java       ← entrega archivos exportados a otras apps (Google Earth, WhatsApp, Claude)
+├── java/ar/visordxf/Fotos.java          ← fotos del plano: copia, niveles de detalle y mosaicos de 512 px
 ├── AndroidManifest.xml                  ← permisos (internet, ubicación) y "Abrir con" para .dxf
 └── assets/                              ← la app en sí (HTML + JS, funciona sin internet)
     ├── index.html        ← pantalla: encabezado con la marca, franja de estado, paneles, barra inferior
@@ -21,6 +22,7 @@ app/src/main/
         ├── dwg.js          DWG → DXF con LibreDWG (carga diferida la primera vez que se abre un DWG)
         ├── proyeccion.js   Gauss-Krüger POSGAR / Campo Inchauspe / meridiano propio, UTM (directa e inversa)
         ├── fondo.js        fondo satelital / calles debajo del plano
+        ├── imagen.js       fotos insertadas en el DXF (IMAGE / IMAGEDEF) o con archivo .jgw
         ├── dibujo.js       dibujo en pantalla (zoom, capas, resaltados, posición, puntos, parcela ARBA)
         ├── interaccion.js  toque, selección de entidades, medición, gestos
         ├── posicion.js     GPS del celular o receptor RTK (NMEA), estado FIX/FLOAT, replanteo, sistemas propios
@@ -40,6 +42,7 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 | Método | Para qué |
 |---|---|
 | `hasPending / pendingName / pendingData` | archivo recibido por "Abrir con" o "Compartir" |
+| `fotos()` | fotos cargadas (JSON: id, nombre, ancho, alto, niveles, archivo de ubicación) |
 | `startGps / stopGps` | GPS nativo → llama a `window.__gps(lat, lon, precisión)` |
 | `copy(texto)` | copiar al portapapeles |
 | `asset(ruta)` | lee un archivo de `assets/lib/` en base64 (el .wasm del lector DWG) |
@@ -51,6 +54,12 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 | `share / save / openFile(nombre, tipo, texto)` | compartir, guardar (selector de carpeta) o abrir (Google Earth) un archivo exportado |
 | `pickAttachments / sendToClaude(texto)` | adjuntar fotos/PDF y mandar la devolución a la app de Claude |
 | `httpPost(url, encabezados, cuerpo, id)` | POST solo a `api.notion.com` → `window.__http` |
+
+## Fotos del plano
+
+`MainActivity.recibir()` lee lo que llega (plano, fotos, .jgw o un ZIP con todo), pasa el plano a la página por `pendingData` y las fotos a `Fotos`.
+La página las dibuja pidiendo `https://foto.visordxf/id/nivel/columna/fila`, que `shouldInterceptRequest` responde desde el celular (no sale a internet).
+Aviso a la página: `window.__fotos(cantidad, conPlano)` y `window.__recibirErr(mensaje)`.
 
 ## Compilación
 

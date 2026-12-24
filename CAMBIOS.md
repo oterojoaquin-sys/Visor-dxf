@@ -1,5 +1,12 @@
 # Cambios
 
+## 2.2
+- Muestra la foto de fondo (ortofoto) insertada en el DXF, en su posición, escala y giro, tanto en el modelo como en los layouts. Se prende y apaga con su capa.
+- Abre un ZIP con el DXF y la foto adentro, o los dos archivos elegidos juntos. Si falta la foto, marca el contorno y deja elegirla.
+- También ubica una foto con su archivo de coordenadas (.jgw, .pgw) aunque no esté insertada en el DXF.
+- Fotos grandes: se leen en mosaicos con niveles de detalle, sin cargarlas enteras en memoria.
+- Más → Foto del plano: intensidad de la foto. Formatos: JPG, PNG y WebP (Android no lee TIFF).
+
 ## 2.1
 - Abre archivos DWG (R13 a 2018 y posteriores con formato 2018) sin internet: LibreDWG en WebAssembly los convierte a DXF dentro del celular. También aparece en "Abrir con" para .dwg.
 - Espacio modelo y layouts: pestañas arriba del plano para pasar del modelo a cada layout. Los layouts muestran la hoja, las ventanas gráficas con el modelo (escala, centro, objetivo y giro de la vista, capas congeladas por ventana) y lo dibujado en el papel. Vale para DXF y DWG.

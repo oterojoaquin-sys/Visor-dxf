@@ -16,12 +16,16 @@ function layList(){if(!D)return;const ls=[...D.layers.values()].filter(l=>l.n).s
 /* ---------- abrir archivo ---------- */
 const msg=(t)=>{const m=$('msg');m.textContent=t||'';m.style.display=t?'block':'none'};
 function load(txt,name){try{D=parse(txt);mpts=[];mark=null;sel=null;selV=null;selRows=[];$('fn').textContent=name;msg('');
-  if(!D.prims.length&&!D.texts.length){if(D.layouts.length){D=D.layouts[0];toast('El espacio modelo está vacío: se muestra el layout '+D.name,4000)}else msg('El archivo no tiene entidades visibles.')}
-  espTabs();
+  leerFotos();if(!D.prims.length&&!D.texts.length&&!D.fotos.length){if(D.layouts.length){D=D.layouts[0];toast('El espacio modelo está vacío: se muestra el layout '+D.name,4000)}else msg('El archivo no tiene entidades visibles.')}
+  espTabs();avisoFotos();
   layList();fit();actualizarNav();out.textContent=`${D.prims.length+D.texts.length} entidades · ${[...D.layers.values()].filter(l=>l.n).length} capas${D.unit?' · unidades: '+D.unit:''}`}
   catch(err){msg('No se pudo leer el archivo: '+err.message)}}
 $('bOpen').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';msg('Leyendo '+f.name+'…');openBuf(await f.arrayBuffer(),f.name)};
+/* en la app los archivos los lee Android (recibir, en MainActivity); esto es para usar el visor en un navegador */
+$('file').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;e.target.value='';msg('Leyendo…');
+  const im=fs.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name)),pl=fs.find(f=>!im.includes(f));let n=0;
+  for(const f of im)try{await fotoNavegador(f);n++}catch{window.__recibirErr('No se pudo leer la foto '+f.name)}
+  if(pl)openBuf(await pl.arrayBuffer(),pl.name);else if(n)window.__fotos(n,false)};
 function openBuf(buf,name){const h=new TextDecoder('latin1').decode(new Uint8Array(buf,0,Math.min(32,buf.byteLength)));
   if(/^AC1\d\d\d/.test(h)){abrirDwg(buf,name,h.slice(0,6));return}
   if(h.startsWith('AutoCAD Binary DXF')){msg('Es un DXF binario. Volvé a exportarlo como DXF de texto (ASCII).');return}
