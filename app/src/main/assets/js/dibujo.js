@@ -11,6 +11,7 @@ const enModelo=()=>!D||!D.paper;
 /* Pinta un conjunto de entidades (modelo o layout) con una vista dada; fz = capas congeladas en la ventana */
 function pintar(S,ox,oy,k,w,h,fg,fz,cull){
   const hw=w/2,hh=h/2;let vx0=ox-hw/k,vx1=ox+hw/k,vy0=oy-hh/k,vy1=oy+hh/k;if(cull)[vx0,vy0,vx1,vy1]=cull;
+  pintarFotos(S,ox,oy,k,w,h,fg,fz,[vx0,vy0,vx1,vy1]);
   ctx.lineWidth=fondo&&!S.paper?1.6:1;ctx.lineJoin='round';let cur=null,open=false;
   for(const q of S.prims){const b=q.b;if(!q.lo.on||(fz&&fz.has(q.lo.name))||b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;
     const c=q.c==='FG'?fg:q.c;if(c!==cur){if(open)ctx.stroke();ctx.strokeStyle=ctx.fillStyle=cur=c;ctx.beginPath();open=true}

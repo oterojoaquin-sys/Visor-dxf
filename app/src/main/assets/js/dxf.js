@@ -26,7 +26,8 @@ function parse(txt){
     if(sec==='HEADER'){if(c===9)hv=v.trim();else if(hv&&!(hv in hdr))hdr[hv]=v.trim();continue}
     if(r)r.g.push([c,v]);
   }
-  const layers=new Map(),blocks=new Map(),top=[],paper=[],brs=[],lays=new Map(),layH=new Map();let blk=null;
+  const layers=new Map(),blocks=new Map(),top=[],paper=[],brs=[],lays=new Map(),layH=new Map(),defs=new Map();let blk=null;
+  hdr.$defs=defs; // IMAGEDEF: archivo y tamaño de cada foto insertada
   for(const r of recs){
     if(r.sec==='TABLES'){if(r.t==='LAYER'){const n=str(r,2).trim(),c=num(r,62,7),tc=str(r,420,'');layH.set(str(r,5).trim(),n);
       layers.set(n,{name:n,color:tc?rgb(+tc):aci(c),on:c>=0&&!(num(r,70,0)&1),n:0})}
@@ -34,6 +35,7 @@ function parse(txt){
     if(r.sec==='BLOCKS'){if(r.t==='BLOCK'){blk={name:str(r,2).trim(),bx:num(r,10),by:num(r,20),ents:[]};blocks.set(blk.name,blk)}
       else if(r.t==='ENDBLK')blk=null;else if(blk)blk.ents.push(r);continue}
     if(r.sec==='ENTITIES'){if(num(r,67,0)===1)paper.push(r);else top.push(r);continue}
+    if(r.sec==='OBJECTS'&&r.t==='IMAGEDEF'){defs.set(str(r,5).trim(),{n:dec(str(r,1)),w:num(r,10),h:num(r,20)});continue}
     if(r.sec==='OBJECTS'&&r.t==='LAYOUT'){const ns=r.g.filter(q=>q[0]===1).map(q=>q[1].trim()).filter(Boolean);
       lays.set(str(r,5).trim(),{name:ns[ns.length-1]||'',tab:num(r,71,99),lim:[num(r,10),num(r,20),num(r,11),num(r,21)]})}
   }
@@ -53,7 +55,7 @@ function espacios(paper,brs,lays,layH,blocks,layers,hdr,model){
       st:num(r,68,1),id:num(r,69,2),fz:new Set(r.g.filter(q=>q[0]===341).map(q=>layH.get(q[1].trim())).filter(Boolean))}))
       .filter(v=>v.id!==1&&v.st!==0&&v.w>0&&v.h>0&&v.vh>0);
     const S=build(group(list.filter(r=>r.t!=='VIEWPORT')),blocks,layers,hdr);
-    if(!S.prims.length&&!S.texts.length&&!vps.length)return;
+    if(!S.prims.length&&!S.texts.length&&!S.fotos.length&&!vps.length)return;
     S.paper=true;S.model=model;S.vps=vps;S.name=(L&&L.name)||('Layout '+(i+1));S.tab=L?L.tab:99+i;
     S.lim=L&&L.lim[2]>L.lim[0]&&L.lim[3]>L.lim[1]?L.lim:null;
     const bb=S.bb,ext=(x,y)=>{bb[0]=Math.min(bb[0],x);bb[1]=Math.min(bb[1],y);bb[2]=Math.max(bb[2],x);bb[3]=Math.max(bb[3],y)};
@@ -83,7 +85,7 @@ function deBoor(t,K,P,p){let k=p;const n=P.length;while(k<n-1&&t>=K[k+1])k++;
   return d[p]}
 
 function build(top,blocks,layers,hdr){
-  const prims=[],texts=[],snaps=[];
+  const prims=[],texts=[],snaps=[],fotos=[];
   const lay=n=>{let l=layers.get(n);if(!l){l={name:n,color:'FG',on:true,n:0};layers.set(n,l)}return l};
   const tf=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
   const sc=m=>Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]));
@@ -118,6 +120,7 @@ function build(top,blocks,layers,hdr){
       else if(FX.length>1)FX.forEach((x,i)=>o.push(x,FY[i]));else P.forEach(q=>o.push(q[0],q[1]));
       I=inf('Spline',L,B,{});poly(o,!!(num(r,70,0)&1),m,c,lo);break}
     case 'POINT':{const p=tf(m,num(r,10),num(r,20));if(isFinite(p[0]+p[1])){prims.push({p,pt:true,c,lo,b:[p[0],p[1],p[0],p[1]],I:inf('Punto',L,B,{v:[p]})});lo.n++;snaps.push(p[0],p[1])}break}
+    case 'IMAGE':{const im=imagenDe(r,m,hdr.$defs,lo,null);if(im){fotos.push(im);lo.n++}break}
     case 'SOLID':case 'TRACE':case '3DFACE':{const o=r.t==='3DFACE'?[10,11,12,13]:[10,11,13,12],a=[];for(const k of o)a.push(num(r,k),num(r,k+10));I=inf('Sólido',L,B,{});poly(a,true,m,c,lo);break}
     case 'LEADER':{const X=all(r,10),Y=all(r,20),a=[];X.forEach((x,i)=>a.push(x,Y[i]));I=inf('Directriz',L,B,{});poly(a,false,m,c,lo);break}
     case 'TEXT':case 'ATTRIB':{if(r.t==='ATTRIB'&&num(r,70,0)&1)break;
@@ -150,6 +153,7 @@ function build(top,blocks,layers,hdr){
   let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
   for(const q of prims){const b=q.b;if(b[0]<x0)x0=b[0];if(b[1]<y0)y0=b[1];if(b[2]>x1)x1=b[2];if(b[3]>y1)y1=b[3]}
   for(const t of texts){if(t.x<x0)x0=t.x;if(t.x>x1)x1=t.x;if(t.y<y0)y0=t.y;if(t.y>y1)y1=t.y}
+  for(const q of fotos){const b=q.b;x0=Math.min(x0,b[0]);y0=Math.min(y0,b[1]);x1=Math.max(x1,b[2]);y1=Math.max(y1,b[3])}
   const u={1:'in',2:'ft',4:'mm',5:'cm',6:'m',7:'km'}[hdr.$INSUNITS]||'';
-  return {prims,texts,snaps,layers,bb:[x0,y0,x1,y1],unit:u};
+  return {prims,texts,snaps,fotos,layers,bb:[x0,y0,x1,y1],unit:u};
 }

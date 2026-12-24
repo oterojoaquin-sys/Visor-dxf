@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const DEG=Math.PI/180;
-const VERSION='2.1';
+const VERSION='2.2';
 let D=null,view={ox:0,oy:0,k:1},dark=true,measure=false,mpts=[],mark=null,dpr=1,queued=false;
 let sel=null,selV=null,selRows=[]; // entidad seleccionada y punto destino [x,y,nombre]
 

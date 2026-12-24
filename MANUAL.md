@@ -23,7 +23,9 @@ App para ver planos DXF en el celular, replantear con el GPS RTK, tomar puntos y
 ## 3. Abrir un plano
 
 - **Abrir** → elegí el DXF, o desde el administrador de archivos: tocá el DXF → *Abrir con* → **Visor DXF**. También podés *Compartir* el archivo hacia la app.
-- Los DWG no se abren: guardalos como DXF desde el CAD.
+- Los DWG también se abren (la primera vez tarda unos segundos).
+- **Con foto de fondo (ortofoto):** el DXF y la foto son dos archivos. Abrí el **ZIP** que trae los dos, o en **Abrir** elegí los dos juntos (mantené apretado el primero y tocá el segundo). Si abriste solo el DXF, tocá **Elegir foto** en el aviso.
+- La foto se apaga desde **Capas** y se aclara desde **Más → Intensidad de la foto**. Tiene que ser JPG, PNG o WebP; TIFF no.
 - **Capas:** prendé y apagá las capas.
 
 ## 4. Elegir el sistema de coordenadas
