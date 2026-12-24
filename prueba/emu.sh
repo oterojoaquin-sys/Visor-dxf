@@ -1,10 +1,13 @@
 set -x
 export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+ls -la /dev/kvm; emulator -accel-check
 IMG="system-images;android-34;google_apis;x86_64"
 yes | sdkmanager --install "$IMG" emulator platform-tools >/dev/null
 echo no | avdmanager create avd -n t -k "$IMG" -d pixel_5 --force
 nohup emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 > emu.log 2>&1 &
-adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; done; sleep 15
+sleep 20; cat emu.log | tail -30; timeout 120 adb wait-for-device || { tail -50 emu.log; exit 1; }
+n=0; until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; n=$((n+1)); [ $n -gt 80 ] && { tail -50 emu.log; exit 1; }; done; sleep 15
 adb install app/build/outputs/apk/debug/app-debug.apk
 mkdir -p caps
 abrir(){ adb push $1 /data/local/tmp/t.zip; adb shell chmod 644 /data/local/tmp/t.zip; adb shell am force-stop ar.visordxf; adb shell run-as ar.visordxf mkdir -p files; adb shell run-as ar.visordxf cp /data/local/tmp/t.zip files/$2
