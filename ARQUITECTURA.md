@@ -39,6 +39,7 @@ app/src/main/
         ├── ejemplo.js      plano de ejemplo
         ├── marca.js        logo como trazo, para las imágenes exportadas
         ├── trazos.js       anotador: reconocimiento de trazos y cuentas (sin pantalla, se puede probar con node)
+        ├── croquisdxf.js   anotador: croquis → DXF (AC1015, cotas DIMENSION; se puede probar con node)
         ├── croquis.js      anotador: pantalla, cotas, gestos, croquis guardados, imagen
         ├── inicio.js       pantalla de inicio, botón Atrás y Fotogrametría
         └── main.js         arranque

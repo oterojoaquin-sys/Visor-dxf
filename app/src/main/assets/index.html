@@ -133,8 +133,9 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 
 <section class="retro" id="cq" hidden>
   <div class="cab"><button data-inicio aria-label="Volver al inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd" id="cqLcd" role="button" aria-label="Cambiar el nombre del croquis"><b id="cqNm"></b><span id="cqSt" aria-live="polite"></span></div><button id="cqB" aria-label="Croquis guardados y compartir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
-  <div id="cqP"><canvas id="cqC"></canvas><div id="cqAy"><div>Dibujá la figura de un trazo:<br>se endereza y se cierra sola.<br><br>Hacé una cruz adentro para semicubierto.<br>Cargá las medidas y tocá Listo:<br>la figura toma su forma real.<br>Dos dedos para mover y agrandar.</div></div><button id="cqV" aria-label="Ver todo el croquis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <div id="cqP"><canvas id="cqC"></canvas><div id="cqAy"><div>Dibujá la figura de un trazo:<br>se endereza y se cierra sola.<br><br>Cargá las medidas y tocá Listo:<br>toma su forma real.<br><br>Mantené apretada una figura,<br>una pared o una esquina para moverla.<br>Dos dedos para mover y agrandar.</div></div><button id="cqV" aria-label="Ver todo el croquis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   <div id="cqSel" hidden></div>
+  <div id="cqF"><button data-f="trazo">A mano</button><button data-f="rect">Rectángulo</button><button data-f="semi">Semicubierto</button><button data-f="linea">Línea</button></div>
   <div id="cqT">
     <button data-m="dibujar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6h16v14z"/></svg>Dibujar</button>
     <button data-m="libre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c4-12 6 8 10-2s4-8 8-6"/></svg>Libre</button>
@@ -154,14 +155,13 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <div class="par"><h2 style="flex:1">Archivo</h2><button id="cqMx" style="flex:none;min-height:40px">Volver</button></div>
     <div class="par"><button id="cqNue">Nuevo</button><button id="cqAb">Abrir</button></div>
     <div class="par"><button id="cqGn" class="ok">Guardar</button><button id="cqGc">Guardar como</button></div>
-    <h2>Mandar este croquis</h2>
-    <div class="par"><button id="cqCom">Compartir imagen</button><button id="cqGua">Guardar imagen</button></div>
+    <button id="cqEx">Guardar o compartir como .croquis, DXF o PNG</button>
     <h2>Croquis guardados</h2><div id="cqL" style="display:grid;gap:8px;scroll-margin-top:10px"></div>
-    <h2>Copia de seguridad</h2>
-    <div class="par"><button id="cqAr">Abrir archivo del celular</button><button id="cqGa">Guardar archivo en el celular</button></div>
+    <button id="cqAr">Abrir un archivo .croquis del celular</button>
     <h2>Opciones</h2>
     <div class="par"><button id="cqAutoB">Pedir cotas al dibujar</button><button id="cqSolB">Pantalla para el sol</button></div>
   </div></div>
+  <div class="cuadro" id="cqFm" hidden><div><div class="par"><h2 style="flex:1">Formato</h2><button id="cqFx" style="flex:none;min-height:40px">Volver</button></div><div id="cqFl" class="fmts"></div><div class="par"><button id="cqCom">Compartir</button><button id="cqGua" class="ok">Guardar en el celular</button></div></div></div>
   <div class="cuadro" id="cqFo" hidden><div><h2>Agregar una foto</h2><button id="cqFoC" class="ok">Sacar una foto</button><button id="cqFoG">Elegir de la galería</button><button id="cqFoX">Cancelar</button></div></div>
   <input id="cqFi1" type="file" accept="image/*" capture="environment" hidden><input id="cqFi2" type="file" accept="image/*" hidden>
   <div class="cuadro arriba" id="cqPed" hidden><div><label id="cqPt" for="cqPi"></label><input id="cqPi" autocomplete="off" placeholder="Tocá acá para usar el teclado">
@@ -336,6 +336,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 <script src="js/ejemplo.js"></script>
 <script src="js/marca.js"></script>
 <script src="js/trazos.js"></script>
+<script src="js/croquisdxf.js"></script>
 <script src="js/croquis.js"></script>
 <script src="js/inicio.js"></script>
 <script src="js/main.js"></script>

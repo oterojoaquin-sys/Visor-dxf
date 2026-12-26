@@ -4,6 +4,7 @@
 - Nuevo nombre: Herramientas de agrimensura. Pantalla de inicio negra y turquesa con la marca Otero: Anotador, Visor DXF, Base de datos Notion, Fotogrametría, Agenda e IA (estas dos, en preparación).
 - Anotador: croquis de campo con el dedo. Figuras que se enderezan y se cierran solas, cruz de semicubierto, cotas tipeadas por lado, nombres, textos, superficie y control de cierre, varios croquis guardados, imagen con la marca para compartir.
 - Anotador, ajuste a escala: se dibuja a ojo, se cargan las medidas y al confirmar la figura toma su forma real, pegada a las que ya están a escala. Las diagonales medidas fijan los ángulos.
+- Anotador, dibujo: vista previa en vivo, rectángulo, semicubierto y línea arrastrando, mover figuras, paredes y esquinas con el dedo apretado, y figuras que se pegan entre sí. Exporta a `.croquis`, DXF con cotas DIMENSION y PNG.
 - Anotador, archivo: guardar con nombre, abrir, guardar como, y copia en archivo `.croquis`. Textos escritos a mano (imprenta o cursiva) que se pasan a letra dentro del celular. Fotos de la cámara o la galería.
 - Visor, más parecido a AutoCAD: rellenos y sombreados, tipos de línea con letras (alambrado, muros), letras por estilo (Arial, Times, Calibri, Verdana, condensadas y SHX), párrafos con ancho, subrayados, fracciones, textos comprimidos o inclinados, flechas y sólidos rellenos, tablas, polilíneas con ancho, puntos según PDMODE, orden de dibujo, capas congeladas por ventana, contorno de ventanas y hoja blanca en los layouts.
 - El visor arranca con el último plano abierto.

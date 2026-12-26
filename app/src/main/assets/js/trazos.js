@@ -231,5 +231,15 @@ function escalar(e,C,num){const E=C.els,tol=1.5,otros=E.filter(o=>o!==e&&o.t==='
   if(e.z)for(const o of E){if(o.t==='txt'&&dentro([o.x,o.y],viejo))[o.x,o.y]=adentro([o.x,o.y]);else if(o.t==='libre'&&o.p.every(q=>dentro(q,viejo)))o.p=o.p.map(adentro)}
   e.p=nu;e.d=base;e.esc=true;e.r={s:+r.sup.toFixed(4),f:r.firme,k:+r.cierre.toFixed(4),g:+r.desv.toFixed(2)};return r}
 
-return {escalar,resolver,dist,aSeg,dentro,contiene,caja,lados,ang,areaS,interpretar,cruz,cuentas,simp}})();
+/* rectángulo arrastrado de esquina a esquina: sigue la dirección de la figura más cercana y se apoya en las paredes */
+function rect(a,b,E,k,semi){const paredes=[],dirs=[];let th=0,m=140*k;for(const e of E)if(e.t==='poli'&&!e.diag)for(const [u,v] of lados(e)){paredes.push([u,v]);dirs.push(ang(u,v));const d=Math.min(aSeg(a,u,v).d,aSeg(b,u,v).d);if(d<m&&dist(u,v)>20*k){m=d;th=ang(u,v)}}
+  th=((th%(Math.PI/2))+Math.PI/2)%(Math.PI/2);if(th>Math.PI/4)th-=Math.PI/2;const c=Math.cos(th),s=Math.sin(th),dx=b[0]-a[0],dy=b[1]-a[1],w=dx*c+dy*s,h=-dx*s+dy*c;if(Math.abs(w)<14*k||Math.abs(h)<14*k)return null;
+  let q=[a,[a[0]+c*w,a[1]+s*w],b.slice(),[a[0]-s*h,a[1]+c*h]].map(x=>x.slice());q=escuadrar(q,true,dirs,paredes,13*k);return {t:'poli',p:q,z:true,c:['','','',''],semi:!!semi,n:''}}
+/* al soltar una figura cerca de otra, la pega: esquina con esquina o pared con pared. Devuelve el corrimiento */
+function iman(S,E,k){const O=E.filter(o=>o!==S.e&&o.t==='poli'&&!o.diag&&!(S.con||[]).includes(o));let r=null,m=15*k;for(const o of O)for(const v of o.p)for(const q of S.e.p){const d=dist(v,q);if(d<m){m=d;r=[v[0]-q[0],v[1]-q[1]]}}if(r)return r;
+  let tot=[0,0],p=S.e.p,usada=null;for(let v=0;v<2;v++){let b=null,mb=15*k;for(const o of O)for(const [u,w] of lados(o))for(const [c,d] of lados({p,z:S.e.z})){const t=ang(u,w);if(difDir(t,ang(c,d))>4*G||(usada!==null&&difDir(t,usada)<20*G))continue;const l=[Math.cos(t),Math.sin(t)],h=(u[0]-c[0])*-l[1]+(u[1]-c[1])*l[0];if(Math.abs(h)>=mb)continue;
+      const P=q=>q[0]*l[0]+q[1]*l[1],r1=[P(c),P(d)].sort((x,y)=>x-y),r2=[P(u),P(w)].sort((x,y)=>x-y);if(Math.min(r1[1],r2[1])-Math.max(r1[0],r2[0])<0)continue;mb=Math.abs(h);b=[-l[1]*h,l[0]*h,t]}
+    if(!b)break;usada=b[2];tot=[tot[0]+b[0],tot[1]+b[1]];p=p.map(q=>[q[0]+b[0],q[1]+b[1]])}
+  return tot}
+return {rect,iman,escalar,resolver,dist,aSeg,dentro,contiene,caja,lados,ang,areaS,interpretar,cruz,cuentas,simp}})();
 if(typeof module!=='undefined')module.exports=Trazos;

@@ -19,7 +19,10 @@ Al abrir la app elegís: **Anotador**, **Visor DXF**, **Base de datos Notion**, 
 ### Anotador (croquis de campo)
 
 - **Dibujar:** hacé la figura con el dedo, de un trazo. Se endereza y se cierra sola, aunque falte el último lado. También podés ir pared por pared: cada línea sigue a la anterior.
-- **Semicubierto:** hacé una cruz adentro de la figura, en uno o dos trazos.
+- Mientras dibujás se ve cómo va a quedar la figura. El círculo del comienzo se llena cuando se va a cerrar.
+- **Rectángulo, Semicubierto y Línea:** arrastrá de esquina a esquina (o de punta a punta). Se apoyan solos en las paredes cercanas.
+- **Mover sin menú:** dejá el dedo apretado medio segundo sobre una figura, una pared o una esquina y arrastrá. Las figuras se pegan entre sí al soltarlas, y lo que tienen adentro va con ellas.
+- **Semicubierto a mano:** hacé una cruz adentro de la figura, en uno o dos trazos.
 - **Cotas:** al terminar la figura aparece el teclado con el primer lado marcado. **OK** pasa al siguiente. Después, tocá cualquier línea para poner o cambiar su cota. Se pueden sumar tramos: `3,20 + 1,15`. Los lados sin medir muestran un `8,88` apagado.
 - **Confirmar:** con las medidas cargadas tocá **✓ Listo** (o **✓ Confirmar medidas**) y la figura toma su forma real. Todas las figuras del croquis quedan a la misma escala y las pegadas siguen pegadas. En figuras a escuadra alcanza con los lados necesarios: el resto se deduce. Si después corregís una cota, se reacomoda sola.
 - **Ángulos que no son rectos:** con los lados solos, un cuadrilátero puede tener muchas formas. La app conserva los ángulos que dibujaste y muestra la superficie con **≈**. Para fijarla, trazá una diagonal de esquina a esquina, tocala y cargá su medida.
@@ -27,7 +30,7 @@ Al abrir la app elegís: **Anotador**, **Visor DXF**, **Base de datos Notion**, 
 - **Libre** no corrige el trazo. **Texto** escribe donde tocás. **Borrar** borra lo que tocás o tachás. Dos dedos: mover y agrandar.
 - **Texto:** tocá dónde va y escribí con el dedo en el recuadro, en imprenta o cursiva. En cada pausa la app pasa a texto lo que escribiste y ofrece otras lecturas por si se equivocó. **Dejar a mano** pone tu letra tal cual. Para usar el teclado, tocá el renglón de arriba. La primera vez baja el lector de letra (necesita internet); después anda sin conexión.
 - **Foto:** sacala en el momento o elegila de la galería. Arrastrala para ubicarla y tirá de una esquina para agrandarla. Se puede dibujar encima.
-- **Menú (≡) → Archivo:** **Nuevo**, **Abrir**, **Guardar** (la primera vez pide el nombre) y **Guardar como**. Lo que vas dibujando queda guardado solo aunque cierres la app. También podés compartir una imagen con tu marca, guardar el croquis como archivo `.croquis` para tener copia o pasarlo a otro celular, y usar la pantalla clara para el sol.
+- **Menú (≡) → Archivo:** **Nuevo**, **Abrir**, **Guardar** (la primera vez pide el nombre) y **Guardar como**. Lo que vas dibujando queda guardado solo aunque cierres la app. **Guardar o compartir como** da tres formatos: `.croquis` (propio de la app, se vuelve a editar y lleva las fotos), **DXF** (en metros, con las cotas como objetos de cota; va sin las fotos) y **PNG** (imagen con tu marca). También está la pantalla clara para el sol.
 
 Lo que no confirmaste queda a ojo: ahí valen las cotas escritas.
 
