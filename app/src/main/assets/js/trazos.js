@@ -95,7 +95,10 @@ function interpretar(tr,E,k){
   if(adentro&&S0.length===2&&esDiagonal(S0[0],S0[1],P)){
     const o=E.find(e=>e.diag&&e.t==='poli'&&!e.z&&e.p.length===2&&!e.c[0]&&contiene([(e.p[0][0]+e.p[1][0])/2,(e.p[0][1]+e.p[1][1])/2],E)===P&&cruzan(S0[0],S0[1],e.p[0],e.p[1]));
     if(o){E.splice(E.indexOf(o),1);P.semi=true;return {que:'semi',e:P}}
-    const e={t:'poli',p:[S0[0],S0[1]],z:false,c:[''],semi:false,n:'',diag:true};E.push(e);return {que:'diagonal',e}}
+    /* si va de esquina a esquina se engancha a las esquinas: con su cota sirve para fijar los ángulos */
+    const V=S0.map(q=>P.p.reduce((a,v)=>dist(q,v)<dist(q,a)?v:a)),l=dist(S0[0],S0[1]);
+    const ok=V[0]!==V[1]&&dist(V[0],S0[0])+dist(V[1],S0[1])<l*.45&&!lados(P).some(([a,b])=>(a===V[0]&&b===V[1])||(a===V[1]&&b===V[0]));
+    const e={t:'poli',p:ok?V.map(v=>v.slice()):[S0[0],S0[1]],z:false,c:[''],semi:false,n:'',diag:true};E.push(e);return {que:'diagonal',e}}
   /* --- ¿cerrada? --- */
   let p=tr,z=false;const L=largo(tr),gap=dist(tr[0],tr[tr.length-1]),rec=recortarSobrante(tr,k);
   if(rec){p=rec;z=true}else if(gap<Math.max(26*k,L*.12)&&L>gap*3)z=true;
@@ -162,5 +165,71 @@ function cuentas(e,num){if(!e.z)return null;const n=e.p.length,v=e.c.map(c=>c===
     else if(Math.abs(s)>.0005)r.err=Math.max(r.err||0,Math.abs(s))}
   let q=[0,0];const Q=v.map((x,i)=>{const o=q;q=[q[0]+x*d[i][0],q[1]+x*d[i][1]];return o});r.sup=Math.abs(areaS(Q));r.per=v.reduce((a,b)=>a+b,0);return r}
 
-return {dist,aSeg,dentro,contiene,caja,lados,ang,areaS,interpretar,cruz,cuentas,simp}})();
+/* ---------- llevar a escala ----------
+   Busca la figura con los largos cargados que menos cambia los ángulos dibujados (Gauss-Newton con pesos).
+   Los ángulos rectos pesan más. diags: [[i,j,metros]…]. Devuelve puntos en metros, con el giro del dibujo. */
+function resolver(e,num,diags){const n=e.p.length,L=lados(e),v=e.c.map(c=>c===''?null:num(c)),D0=L.map(([a,b])=>dist(a,b));
+  const rz=[];v.forEach((x,i)=>{if(x&&D0[i])rz.push(x/D0[i])});for(const [i,j,m] of diags)rz.push(m/dist(e.p[i],e.p[j]));if(!rz.length)return null;
+  rz.sort((a,b)=>a-b);const R=rz[rz.length>>1],S=D0.reduce((a,b)=>a+b,0)/D0.length*R;
+  const giro=(a,b,c)=>Math.atan2((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]),(b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1]));
+  const T=[];for(let i=e.z?0:1;i<(e.z?n:n-1);i++){const g=giro(e.p[(i-1+n)%n],e.p[i],e.p[(i+1)%n]);T.push([(i-1+n)%n,i,(i+1)%n,g,Math.abs(Math.abs(g)-Math.PI/2)<3*G?3:.6])}
+  const p0=e.p.map(q=>[q[0]*R,q[1]*R]);let x=p0.flat();const P=(x,i)=>[x[2*i],x[2*i+1]];
+  const res=(x,W)=>{const r=[];L.forEach((_,i)=>{const d=dist(P(x,i),P(x,(i+1)%n));r.push(v[i]!=null?W*(d-v[i]):.01*(d-D0[i]*R))});for(const [i,j,m] of diags)r.push(W*(dist(P(x,i),P(x,j))-m));
+    for(const [a,b,c,g,w] of T){let d=giro(P(x,a),P(x,b),P(x,c))-g;d=Math.atan2(Math.sin(d),Math.cos(d));r.push(w*S*d)}
+    x.forEach((q,i)=>r.push(1e-4*(q-p0[i>>1][i&1])));return r};
+  const nor=r=>r.reduce((a,b)=>a+b*b,0),N=2*n;
+  for(const W of [10,100,2000]){let lam=1e-3,f=res(x,W),F=nor(f);
+    for(let it=0;it<40;it++){const J=[];for(let k=0;k<N;k++){const y=x.slice(),h=1e-6*S;y[k]+=h;const g=res(y,W);J.push(g.map((q,i)=>(q-f[i])/h))}
+      const A=J.map((a,i)=>J.map((b,j)=>{let t=0;for(let q=0;q<a.length;q++)t+=a[q]*b[q];return t})),b=J.map(a=>-a.reduce((t,q,i)=>t+q*f[i],0));let listo=false;
+      for(let in2=0;in2<8;in2++){const M=A.map((a,i)=>[...a.map((q,j)=>i===j?q*(1+lam)+1e-12:q),b[i]]);
+        for(let i=0;i<N;i++){let m=i;for(let k=i+1;k<N;k++)if(Math.abs(M[k][i])>Math.abs(M[m][i]))m=k;[M[i],M[m]]=[M[m],M[i]];for(let k=i+1;k<N;k++){const q=M[k][i]/M[i][i];if(q)for(let j=i;j<=N;j++)M[k][j]-=q*M[i][j]}}
+        const d=Array(N).fill(0);for(let i=N-1;i>=0;i--){let t=M[i][N];for(let j=i+1;j<N;j++)t-=M[i][j]*d[j];d[i]=t/M[i][i]}
+        const y=x.map((q,i)=>q+d[i]),g=res(y,W),K=nor(g);if(K<F){listo=F-K<1e-13*F+1e-18;x=y;f=g;F=K;lam=Math.max(lam/8,1e-9);break}lam*=8;if(in2===7)listo=true}
+      if(listo)break}}
+  const p=p0.map((_,i)=>P(x,i));let err=0;L.forEach((_,i)=>{if(v[i]!=null)err=Math.max(err,Math.abs(dist(p[i],p[(i+1)%n])-v[i]))});for(const [i,j,m] of diags)err=Math.max(err,Math.abs(dist(p[i],p[j])-m));
+  /* mismo giro que el dibujo, según el lado más largo */
+  let m=0;D0.forEach((d,i)=>{if(d>D0[m])m=i});const a=ang(...L[m])-ang(p[m],p[(m+1)%n]),o=p[m];
+  const q=p.map(([x,y])=>[(x-o[0])*Math.cos(a)-(y-o[1])*Math.sin(a),(x-o[0])*Math.sin(a)+(y-o[1])*Math.cos(a)]);
+  let desv=0;for(const [a2,b2,c2,g,w] of T)if(w>1){let d=giro(q[a2],q[b2],q[c2])-g;desv=Math.max(desv,Math.abs(Math.atan2(Math.sin(d),Math.cos(d))))}
+  const sab=v.filter(x=>x!=null).length+diags.length,cu=cuentas(e,num);
+  /* firme: las medidas alcanzan para definir la figura (a escuadra, triángulo o con diagonales) */
+  return {p:q,err,desv:desv/G,firme:e.z?(sab>=2*n-3||!!(cu&&cu.sup!=null)):v.every(x=>x!=null),cierre:!diags.length&&cu&&cu.err||0,sup:!e.z?0:cu&&cu.sup!=null&&!cu.err?cu.sup:Math.abs(areaS(q))}}
+
+/* Lleva e a la escala común del croquis (C.u = unidades de dibujo por metro) y acomoda lo que está pegado.
+   Devuelve el resultado de resolver o null si no hay medidas. */
+function escalar(e,C,num){const E=C.els,tol=1.5,otros=E.filter(o=>o!==e&&o.t==='poli');
+  const vert=q=>e.p.findIndex(v=>dist(v,q)<tol),diags=[];
+  if(e.z)for(const o of otros)if(!o.z&&o.p.length===2&&o.c[0]){const i=vert(o.p[0]),j=vert(o.p[1]),k=Math.abs(i-j);if(i>=0&&j>=0&&k>1&&k<e.p.length-1)diags.push([i,j,num(o.c[0])])}
+  /* los ángulos se toman siempre del dibujo original: corregir una medida no arrastra la deformación anterior */
+  const base=e.d||e.p.map(q=>q.map(x=>+x.toFixed(2))),r=resolver({...e,p:base},num,diags);if(!r)return null;
+  if(!r.p.every(q=>isFinite(q[0])&&isFinite(q[1]))||r.err>.02){r.mal=true;return r}
+  if(!C.u||!E.some(o=>o.esc))C.u=diagCaja(e.p)/diagCaja(r.p);
+  const viejo=e.p,Lv=lados(e),B0=caja(viejo);let nu=r.p.map(q=>[q[0]*C.u,q[1]*C.u]);
+  /* dónde apoyarla: contra una figura que ya está a escala, si no, en su lugar */
+  let apoyo=null;if(!e.esc)for(const o of otros){if(!o.esc)continue;for(const [a,b] of lados(o)){Lv.forEach(([c,d],i)=>{if(apoyo&&apoyo.l>=dist(c,d))return;const x=aSeg(c,a,b),y=aSeg(d,a,b);if(x.d<tol&&y.d<tol&&dist(c,d)>tol)apoyo={i,a,b,c,d,l:dist(c,d)}})}}
+  if(apoyo){const {i,a,b,c,d}=apoyo,j=(i+1)%nu.length,g=ang(c,d)-ang(nu[i],nu[j]),o=nu[i];
+    nu=nu.map(([x,y])=>[(x-o[0])*Math.cos(g)-(y-o[1])*Math.sin(g),(x-o[0])*Math.sin(g)+(y-o[1])*Math.cos(g)]);
+    const l=dist(nu[i],nu[j]),W=dist(a,b),t=[(b[0]-a[0])/W,(b[1]-a[1])/W],pr=q=>(q[0]-a[0])*t[0]+(q[1]-a[1])*t[1];
+    const pc=pr(c),pd=pr(d),s=pd>pc?1:-1,lo=Math.min(pc,pd),hi=Math.max(pc,pd);
+    /* respeta la esquina compartida; si no hay, queda centrada donde se dibujó, sin salirse de la pared */
+    let k=lo<tol?0:W-hi<tol?W-l:(lo+hi)/2-l/2;if(lo>=tol&&W-hi>=tol&&l<W)k=Math.max(0,Math.min(W-l,k));
+    const ini=s>0?k:k+l,des=[a[0]+t[0]*ini-nu[i][0],a[1]+t[1]*ini-nu[i][1]];nu=nu.map(q=>[q[0]+des[0],q[1]+des[1]])}
+  else{const B1=caja(nu),d=[(B0[0]+B0[2]-B1[0]-B1[2])/2,(B0[1]+B0[3]-B1[1]-B1[3])/2];nu=nu.map(q=>[q[0]+d[0],q[1]+d[1]])}
+  /* a dónde va un punto que estaba en la figura (esquina, lado o adentro) */
+  const B1=caja(nu),borde=q=>{const i=vert(q);if(i>=0)return nu[i].slice();for(let k=0;k<Lv.length;k++){const x=aSeg(q,...Lv[k]);if(x.d<tol){const a=nu[k],b=nu[(k+1)%nu.length];return [a[0]+(b[0]-a[0])*x.t,a[1]+(b[1]-a[1])*x.t]}}return null};
+  const f=(x,a,b,c,d)=>b-a>1e-6?c+(x-a)*(d-c)/(b-a):x+c-a,adentro=q=>[f(q[0],B0[0],B0[2],B1[0],B1[2]),f(q[1],B0[1],B0[3],B1[1],B1[3])];
+  const visto=new Set([e]);
+  const toca=(o,p)=>{const l=lados({p,z:o.z});return m=>m.p.some(q=>l.some(([a,b])=>aSeg(q,a,b).d<tol))||p.some(q=>lados(m).some(([a,b])=>aSeg(q,a,b).d<tol))};
+  const arrastrar=(o,d)=>{if(visto.has(o))return;visto.add(o);const t=toca(o,o.p),sig=otros.filter(m=>!visto.has(m)&&t(m));o.p=o.p.map(q=>[q[0]+d[0],q[1]+d[1]]);for(const m of sig)arrastrar(m,d)};
+  /* primero lo de adentro (tabiques, diagonales); después lo pegado por afuera */
+  if(e.z)for(const o of otros)if(!o.esc&&o.p.every(q=>dentro(q,viejo)||borde(q))&&!(o.z&&o.p.every(borde))){visto.add(o);o.p=o.p.map(q=>borde(q)||adentro(q))}
+  for(const o of otros){if(visto.has(o))continue;
+    if(o.esc&&!e.esc)continue;
+    let w=null;for(const q of o.p){const b=borde(q);if(b){w=[b[0]-q[0],b[1]-q[1]];break}}
+    if(!w)for(let i=0;i<viejo.length;i++)if(lados(o).some(([a,b])=>aSeg(viejo[i],a,b).d<tol)){w=[nu[i][0]-viejo[i][0],nu[i][1]-viejo[i][1]];break}
+    if(w&&Math.hypot(...w)>1e-6)arrastrar(o,w)}
+  if(e.z)for(const o of E){if(o.t==='txt'&&dentro([o.x,o.y],viejo))[o.x,o.y]=adentro([o.x,o.y]);else if(o.t==='libre'&&o.p.every(q=>dentro(q,viejo)))o.p=o.p.map(adentro)}
+  e.p=nu;e.d=base;e.esc=true;e.r={s:+r.sup.toFixed(4),f:r.firme,k:+r.cierre.toFixed(4),g:+r.desv.toFixed(2)};return r}
+
+return {escalar,resolver,dist,aSeg,dentro,contiene,caja,lados,ang,areaS,interpretar,cruz,cuentas,simp}})();
 if(typeof module!=='undefined')module.exports=Trazos;

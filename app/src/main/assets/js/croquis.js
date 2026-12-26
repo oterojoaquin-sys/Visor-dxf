@@ -1,5 +1,5 @@
 /* Herramientas de agrimensura · Otero — Anotador: croquis de campo con el dedo, cotas y semicubiertos.
-   El reconocimiento de los trazos está en trazos.js. Las cotas se tipean: el croquis no está a escala. */
+   El reconocimiento de los trazos está en trazos.js. Se dibuja a ojo, se tipean las cotas y al confirmar la figura toma su forma real. */
 /* ---------- números de siete segmentos ---------- */
 const S7={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg','-':'g'};
 const S7L={a:[.06,0,.5,0],b:[.56,.05,.56,.45],c:[.56,.55,.56,.95],d:[.06,1,.5,1],e:[0,.55,0,.95],f:[0,.05,0,.45],g:[.06,.5,.5,.5]};
@@ -38,7 +38,7 @@ const TEMA={noche:{fondo:'#020b0c',pto:'#0c3032',l:'#19e6d6',cota:'#e9fffc',gh:'
 function cqLugar(e,i,V,w,h,s,E){const [a,b]=Trazos.lados(e)[i],A=aP(a,V,w,h),B=aP(b,V,w,h),L=Trazos.dist(A,B)||1;let nx=(B[1]-A[1])/L,ny=-(B[0]-A[0])/L;
   if(e.z?Trazos.areaS(e.p)<0:(ny>0||(Math.abs(ny)<.01&&nx>0))){nx=-nx;ny=-ny}
   /* si afuera hay otra figura pegada, la cota va del lado de adentro */
-  if(e.z){const q=[(a[0]+b[0])/2+nx*15*s/V.k,(a[1]+b[1])/2+ny*15*s/V.k];if((E||cqE()).some(o=>o!==e&&o.t==='poli'&&o.z&&Trazos.dentro(q,o.p)&&!e.p.every(v=>Trazos.dentro(v,o.p)))){nx=-nx;ny=-ny}}
+  if(e.z){const tx=(b[0]-a[0])/L,ty=(b[1]-a[1])/L,Q=[-26,-13,0,13,26].map(m=>[(a[0]+b[0])/2+nx*15*s/V.k+tx*m*s,(a[1]+b[1])/2+ny*15*s/V.k+ty*m*s]);if((E||cqE()).some(o=>o!==e&&o.t==='poli'&&o.z&&Q.some(q=>Trazos.dentro(q,o.p))&&!e.p.every(v=>Trazos.dentro(v,o.p)))){nx=-nx;ny=-ny}}
   let r=Math.atan2(B[1]-A[1],B[0]-A[0]);if(r>Math.PI/2-.001)r-=Math.PI;if(r<=-Math.PI/2-.001)r+=Math.PI;
   return {x:(A[0]+B[0])/2+nx*15*s,y:(A[1]+B[1])/2+ny*15*s,r,L}}
 function cqS7(x,s,cx,cy,r,h,c1,c2){x.save();x.translate(cx,cy);x.rotate(r);x.scale(h,h);x.transform(1,0,-.1,1,0,0);x.translate(-s7An(s)/2,-.5);x.lineWidth=.13;x.lineCap='butt';
@@ -72,7 +72,9 @@ function cqDibujar(){const w=cW(),h=cH(),r=window.devicePixelRatio||1;if(!w||!cq
 /* ---------- visor de arriba, teclas y acciones ---------- */
 function cqMsg(t){$('cqSt').textContent=t;clearTimeout(cqMsgT);cqMsgT=setTimeout(cqEstado,2600)}
 function cqEstado(){clearTimeout(cqMsgT);const c=cqN();$('cqNm').textContent=c.n;let t='';
-  if(cqSel&&cqSel.t==='poli'){const k=Trazos.cuentas(cqSel,cqVal);
+  if(cqSel&&cqSel.t==='poli'&&cqSel.esc&&cqSel.z){const r=cqSel.r;t=(r.k>.02?`NO CIERRA ${fmtN(r.k,2)} · `:'A ESCALA · ')+`SUP ${r.f?'':'≈ '}${fmtN(r.s,2)} m²`;}
+  else if(cqSel&&cqSel.t==='poli'&&cqSel.esc)t='A ESCALA';
+  else if(cqSel&&cqSel.t==='poli'){const k=Trazos.cuentas(cqSel,cqVal);
     if(k&&k.mal)t='REVISAR COTAS: NO CIERRA';else if(k&&k.sup!=null)t=(k.err>.02?`NO CIERRA ${fmtN(k.err,2)} · `:'')+`SUP ${fmtN(k.sup,2)} m² · PER ${fmtN(k.per,2)}`;
     else if(k&&k.per!=null)t=`PER ${fmtN(k.per,2)} m`;else t=cqSel.z?'FALTAN COTAS PARA LA SUPERFICIE':'LÍNEA ABIERTA'}
   else{let n=0,m=0;for(const e of c.els)if(e.t==='poli'&&!e.diag)for(const v of e.c){n++;if(v)m++}t=n?`COTAS ${m} DE ${n}`:'LISTO PARA DIBUJAR'}
@@ -81,7 +83,7 @@ function cqPintarTodo(){$('cqAy').hidden=!!cqE().length;$('cq').classList.toggle
   for(const b of $('cqT').children)if(b.dataset.m)b.setAttribute('aria-pressed',b.dataset.m===cqModo);
   const e=cqSel,S=$('cqSel');S.hidden=!e||!!cqAct;
   if(e){const B=[];if(e.t==='poli'){if(e.z)B.push(['semi',e.semi?'Quitar cruz':'Semicubierto']);if(e.z)B.push(['nombre','Nombre']);if(e.p.length>2)B.push(['cerrar',e.z?'Abrir':'Cerrar'])}else if(e.t==='txt')B.push(['nombre','Editar']);
-    B.push(['mover','Mover'],['borrar','Borrar']);S.innerHTML=B.map(([a,t])=>`<button data-a="${a}"${a==='borrar'?' class="peligro"':''}${a==='mover'?` aria-pressed="${cqMover}"`:''}>${t}</button>`).join('')}
+    B.push(['mover','Mover'],['borrar','Borrar']);if(e.t==='poli'&&!e.esc&&!e.diag&&e.c.some(c=>c))B.unshift(['escala','✓ Confirmar medidas']);S.innerHTML=B.map(([a,t])=>`<button data-a="${a}"${a==='borrar'?' class="peligro"':a==='escala'?' class="ok"':''}${a==='mover'?` aria-pressed="${cqMover}"`:''}>${t}</button>`).join('')}
   $('cqK').hidden=!cqAct;$('cqT').hidden=!!cqAct;
   if(cqAct){const v=cqAct.e.c[cqAct.i],s=cqAct.b||(v?cqFmt(v):'');$('cqKv').innerHTML=s7Mas(s)||s7Html('-,--');$('cqKl').textContent=`LADO ${cqAct.i+1} DE ${cqAct.e.c.length}`}
   cqEstado();cqReq()}
@@ -96,12 +98,22 @@ function cqTocarLado(e,i){cqAct={e,i,b:''};cqSel=null;cqMover=false;cqPintarTodo
 function cqConfirmar(){if(!cqAct)return true;const b=cqAct.b;if(!b)return true;const P=b.split('+').filter(x=>x!==''),v=P.map(cqVal);
   if(!v.length||v.some(x=>!isFinite(x))||!(v.reduce((a,c)=>a+c,0)>0)){cqMsg('COTA NO VÁLIDA');cqAct.b='';return false}
   const d=Math.max(...P.map(x=>(x.split(',')[1]||'').length)),t=P.length>1?v.reduce((a,c)=>a+c,0).toFixed(Math.min(3,Math.max(2,d))).replace('.',','):P[0].replace(/^,/,'0,').replace(/,$/,'');
-  if(cqAct.e.c[cqAct.i]!==t){cqMarca();cqAct.e.c[cqAct.i]=t;delete cqAct.e.diag;cqGuardar()}cqAct.b='';return true}
+  if(cqAct.e.c[cqAct.i]!==t){cqMarca();cqAct.e.c[cqAct.i]=t;delete cqAct.e.diag;cqGuardar();cqReajustar(cqAct.e)}cqAct.b='';return true}
 /* marca en la pila sin perder los objetos que están en uso */
-function cqSiguiente(){const {e,i}=cqAct,n=e.c.length;for(let k=1;k<n;k++){const j=(i+k)%n;if(!e.c[j]){cqTocarLado(e,j);return}}cqAct=null;cqSel=e.z?e:null;cqPintarTodo()}
+/* ---------- confirmar: la figura toma la forma real según sus medidas ---------- */
+function cqEscalar(e,marca=true){if(marca)cqMarca();const r=Trazos.escalar(e,cqN(),cqVal);
+  if(!r||r.mal){if(marca)cqPila.pop();cqAct=null;cqSel=e;cqPintarTodo();cqMsg(r?'ESAS MEDIDAS NO CIERRAN: REVISALAS':'CARGÁ AL MENOS UNA MEDIDA');return false}
+  cqGuardar();cqAct=null;cqSel=e;cqPintarTodo();
+  try{if(marca&&window.Android&&Android.vibrate)Android.vibrate(40)}catch{}
+  requestAnimationFrame(()=>{const b=cqCaja(),[x0,y0]=aP([b[0],b[1]]),[x1,y1]=aP([b[2],b[3]]);if(x0<24||y0<24||x1>cW()-24||y1>cH()-24||(x1-x0<cW()*.3&&y1-y0<cH()*.3))cqEncuadrar()});return true}
+/* al medir una diagonal se vuelve a ajustar la figura que la contiene */
+const cqDuenio=e=>e.z||e.p.length!==2?null:cqE().find(P=>P!==e&&P.t==='poli'&&P.z&&P.esc&&e.p.every(q=>P.p.some(v=>Trazos.dist(v,q)<1.5)));
+/* cambió una medida de algo ya confirmado: se reacomoda solo */
+function cqReajustar(e){const P=e.esc?e:cqDuenio(e);if(!P)return;const r=Trazos.escalar(P,cqN(),cqVal);if(!r||r.mal){P.esc=false;delete P.r;cqMsg('ESAS MEDIDAS NO CIERRAN: REVISALAS')}cqGuardar()}
+function cqSiguiente(){const {e,i}=cqAct,n=e.c.length;for(let k=1;k<n;k++){const j=(i+k)%n;if(!e.c[j]&&!e.esc){cqTocarLado(e,j);return}}cqAct=null;cqSel=e;cqPintarTodo()}
 $('cqK').onclick=ev=>{const b=ev.target.closest('button');if(!b||!cqAct)return;const k=b.dataset.k;
   if(k==='ok'){if(cqConfirmar())cqSiguiente();else cqPintarTodo();return}
-  if(k==='x'){cqAct=null;cqPintarTodo();return}
+  if(k==='listo'){if(!cqConfirmar()){cqPintarTodo();return}const e=cqAct.e;if(e.esc||cqDuenio(e)){cqAct=null;cqSel=e.esc?e:null;cqPintarTodo()}else cqEscalar(e);return}
   if(k==='sig'){cqConfirmar();const {e,i}=cqAct;cqTocarLado(e,(i+1)%e.c.length);return}
   if(k==='bk'){if(cqAct.b)cqAct.b=cqAct.b.slice(0,-1);else if(cqAct.e.c[cqAct.i]){cqMarca();cqAct.e.c[cqAct.i]='';cqGuardar()}}
   else{const u=cqAct.b.split('+').pop();if(k===','&&u.includes(','))return;if(k==='+'&&!u)return;if(k!=='+'&&(u.length>7||/,\d{3}$/.test(u)))return;cqAct.b+=k===','&&!u?'0,':k}
@@ -111,8 +123,9 @@ $('cqT').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.data
 $('cqSel').onclick=ev=>{const b=ev.target.closest('button'),e=cqSel;if(!b||!e)return;const a=b.dataset.a;
   if(a==='mover'){cqMover=!cqMover;cqPintarTodo();if(cqMover)cqMsg('ARRASTRÁ LA FIGURA O UNA ESQUINA');return}
   if(a==='nombre'){if(e.t==='txt')cqPedir('Texto',e.s,s=>{cqMarca();if(s)e.s=s;else cqE().splice(cqE().indexOf(e),1),cqSel=null});else cqPedir('Nombre (casa, galpón, galería…)',e.n,s=>{cqMarca();e.n=s});return}
+  if(a==='escala'){cqEscalar(e);return}
   cqMarca();if(a==='semi')e.semi=!e.semi;
-  else if(a==='cerrar'){if(e.z){e.z=false;e.semi=false;e.n='';e.c.pop()}else{e.z=true;e.c.push('')}}
+  else if(a==='cerrar'){e.esc=false;delete e.r;delete e.d;if(e.z){e.z=false;e.semi=false;e.n='';e.c.pop()}else{e.z=true;e.c.push('')}}
   else if(a==='borrar'){cqE().splice(cqE().indexOf(e),1);cqSel=null}
   cqGuardar();cqPintarTodo()};
 let cqPedCb=null;
@@ -139,7 +152,7 @@ function cqSoltar(tr){
   cqGuardar();cqSel=null;
   try{if(window.Android&&Android.vibrate&&(r.que==='poli'||r.que==='semi'))Android.vibrate(30)}catch{}
   if(r.que==='semi'){cqPintarTodo();cqMsg('SEMICUBIERTO');return}
-  if(r.que==='diagonal'){cqPintarTodo();cqMsg('CRUZALA PARA MARCAR SEMICUBIERTO');return}
+  if(r.que==='diagonal'){cqPintarTodo();cqMsg('CRUZALA, O TOCALA Y MEDILA');return}
   if(cqAuto)cqTocarLado(r.e,r.lado);else cqPintarTodo()}
 const cqD=new Map();let cqG=null;
 cqC.addEventListener('pointerdown',e=>{e.preventDefault();try{cqC.setPointerCapture(e.pointerId)}catch{}const x=e.offsetX,y=e.offsetY;cqD.set(e.pointerId,[x,y]);
@@ -155,7 +168,7 @@ cqC.addEventListener('pointermove',e=>{const o=cqD.get(e.pointerId);if(!o||!cqG)
     if(!cqG.mov&&Math.hypot(n[0]-cqG.x,n[1]-cqG.y)>12)cqG.mov=true;cqReq()}
   else if(cqG.t==='bor'){if(Math.hypot(n[0]-cqG.x,n[1]-cqG.y)>10){const h=cqBusca(n[0],n[1],10);if(!cqG.mov){cqG.mov=true;cqG.a=JSON.stringify(cqE())}if(h){if(cqG.a){cqPila.push(cqG.a);cqG.a=null}cqE().splice(cqE().indexOf(h.e),1);cqPintarTodo()}}}
   else if(cqG.t==='arr'){if(!cqG.mov){if(Math.hypot(n[0]-cqG.x,n[1]-cqG.y)<6){cqD.set(e.pointerId,n);return}cqMarca();cqG.mov=true}
-    const q=aC(...n),dx=q[0]-cqG.u[0],dy=q[1]-cqG.u[1],S=cqSel;cqG.u=q;if(S.t==='txt'){S.x+=dx;S.y+=dy}else if(cqG.i!==undefined)S.p[cqG.i]=[S.p[cqG.i][0]+dx,S.p[cqG.i][1]+dy];else S.p=S.p.map(v=>[v[0]+dx,v[1]+dy]);cqReq()}
+    const q=aC(...n),dx=q[0]-cqG.u[0],dy=q[1]-cqG.u[1],S=cqSel;cqG.u=q;if(S.t==='txt'){S.x+=dx;S.y+=dy}else if(cqG.i!==undefined){S.esc=false;delete S.r;delete S.d;S.p[cqG.i]=[S.p[cqG.i][0]+dx,S.p[cqG.i][1]+dy]}else S.p=S.p.map(v=>[v[0]+dx,v[1]+dy]);cqReq()}
   cqD.set(e.pointerId,n)});
 const cqFin=e=>{if(!cqD.has(e.pointerId))return;cqD.delete(e.pointerId);const g=cqG,t=cqTrazo;if(g&&g.t==='zoom'){if(!cqD.size)cqG=null;return}
   cqG=null;cqTrazo=null;if(!g||e.type==='pointercancel'){if(g&&g.mov&&g.t!=='tr')cqGuardar();cqReq();return}
@@ -192,7 +205,7 @@ function cqImagen(){const c=cqN(),b=cqCaja();if(!b)return null;const W=1600,cab=
   x.fillStyle='#000';x.fillRect(0,0,W,cab);x.save();x.translate(44,32);x.scale(126/MARCA_H,126/MARCA_H);x.fillStyle='#fff';x.fill(new Path2D(MARCA_D),'evenodd');x.restore();
   x.textAlign='right';x.textBaseline='alphabetic';x.fillStyle='#fff';let f=46;do{x.font=`700 ${f}px system-ui,Roboto,sans-serif`;f-=2}while(x.measureText(c.n).width>1050&&f>20);x.fillText(c.n,W-44,92);
   x.fillStyle='#19e6d6';x.font='500 30px system-ui,Roboto,sans-serif';x.fillText('Croquis de campo · '+new Date(c.t).toLocaleDateString('es-AR'),W-44,140);
-  x.fillStyle='#444';x.font='500 27px system-ui,Roboto,sans-serif';x.textAlign='left';x.fillText('Croquis sin escala. Medidas en metros.',44,cab+H+42);x.textAlign='right';x.fillText(AUTOR,W-44,cab+H+42);
+  x.fillStyle='#444';x.font='500 27px system-ui,Roboto,sans-serif';x.textAlign='left';const fs=c.els.filter(e=>e.t==='poli'&&!e.diag&&e.z);x.fillText(fs.length&&fs.every(e=>e.esc)?(fs.every(e=>e.r.f)?'Dibujado según las medidas cargadas, en metros.':'Dibujado según las medidas cargadas, en metros. Hay ángulos sin medir.'):'Croquis sin escala. Medidas en metros.',44,cab+H+42);x.textAlign='right';x.fillText(AUTOR,W-44,cab+H+42);
   return cv2.toDataURL('image/png')}
 function cqExportar(modo){const u=cqImagen();cqMenu(false);if(!u){cqMsg('EL CROQUIS ESTÁ VACÍO');return}
   const n=cqN().n.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'Croquis',b64=u.split(',')[1];

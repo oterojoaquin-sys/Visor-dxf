@@ -68,3 +68,5 @@
 /* botón de inicio en el visor */
 #bIni{padding:0 10px;min-width:46px;display:grid;place-items:center}#bIni svg{width:27px;height:29px;fill:#19e6d6}
 header .tt em{font-style:normal;font-size:10.5px;letter-spacing:.2em;color:#19e6d6;font-weight:700}
+/* confirmar medidas: ocupa todo el renglón */
+#cqSel{flex-wrap:wrap}#cqSel button.ok{flex:1 0 100%;font-size:16px;min-height:50px}

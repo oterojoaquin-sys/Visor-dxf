@@ -20,12 +20,14 @@ Al abrir la app elegís: **Anotador**, **Visor DXF**, **Base de datos Notion**, 
 
 - **Dibujar:** hacé la figura con el dedo, de un trazo. Se endereza y se cierra sola, aunque falte el último lado. También podés ir pared por pared: cada línea sigue a la anterior.
 - **Semicubierto:** hacé una cruz adentro de la figura, en uno o dos trazos.
-- **Cotas:** al terminar la figura aparece el teclado con el primer lado marcado. **OK** pasa al siguiente. Más tarde, tocá cualquier línea para poner o cambiar su cota. Se pueden sumar tramos: `3,20 + 1,15`. Los lados sin medir muestran un `8,88` apagado.
+- **Cotas:** al terminar la figura aparece el teclado con el primer lado marcado. **OK** pasa al siguiente. Después, tocá cualquier línea para poner o cambiar su cota. Se pueden sumar tramos: `3,20 + 1,15`. Los lados sin medir muestran un `8,88` apagado.
+- **Confirmar:** con las medidas cargadas tocá **✓ Listo** (o **✓ Confirmar medidas**) y la figura toma su forma real. Todas las figuras del croquis quedan a la misma escala y las pegadas siguen pegadas. En figuras a escuadra alcanza con los lados necesarios: el resto se deduce. Si después corregís una cota, se reacomoda sola.
+- **Ángulos que no son rectos:** con los lados solos, un cuadrilátero puede tener muchas formas. La app conserva los ángulos que dibujaste y muestra la superficie con **≈**. Para fijarla, trazá una diagonal de esquina a esquina, tocala y cargá su medida.
 - **Tocar adentro de una figura:** muestra superficie y perímetro (en figuras a escuadra y triángulos), avisa si las medidas no cierran, y permite ponerle nombre, abrirla, moverla (o mover una esquina) o borrarla.
 - **Libre** no corrige el trazo. **Texto** escribe donde tocás. **Borrar** borra lo que tocás o tachás. Dos dedos: mover y agrandar.
 - **Menú (≡):** croquis guardados, croquis nuevo, compartir o guardar como imagen con tu marca, y pantalla clara para el sol. Todo queda guardado en el celular.
 
-El croquis no está a escala: valen las cotas escritas.
+Lo que no confirmaste queda a ojo: ahí valen las cotas escritas.
 
 ### Fotogrametría
 

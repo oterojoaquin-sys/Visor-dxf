@@ -3,6 +3,7 @@
 ## 3.0
 - Nuevo nombre: Herramientas de agrimensura. Pantalla de inicio negra y turquesa con la marca Otero: Anotador, Visor DXF, Base de datos Notion, Fotogrametría, Agenda e IA (estas dos, en preparación).
 - Anotador: croquis de campo con el dedo. Figuras que se enderezan y se cierran solas, cruz de semicubierto, cotas tipeadas por lado, nombres, textos, superficie y control de cierre, varios croquis guardados, imagen con la marca para compartir.
+- Anotador, ajuste a escala: se dibuja a ojo, se cargan las medidas y al confirmar la figura toma su forma real, pegada a las que ya están a escala. Las diagonales medidas fijan los ángulos.
 - Fotogrametría: arma el pedido de procesamiento de un vuelo y lo manda a Claude para ejecutarlo en la PC.
 - El botón Atrás de Android vuelve al inicio en lugar de cerrar la app.
 
