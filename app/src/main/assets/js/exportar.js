@@ -15,7 +15,7 @@ window.__exportado=(ok,m)=>toast(m||(ok?'Listo':'No se pudo'));
 function puntosCSV(){const n=v=>v==null||!isFinite(v)?'':fc(v),q=v=>/[;"\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
   return ['Nombre;X (Este);Y (Norte);Z;Código;Calidad;Precisión H (m);Posiciones;Latitud;Longitud;Sistema;Fecha',
     ...ptos.map(p=>{const [E,N]=ptoXY(p);return [q(p.n),n(E),n(N),n(p.h),q(p.c||''),calidad(p.q)[0],n(p.acc),p.k||1,p.la.toFixed(9).replace('.',','),p.lo.toFixed(9).replace('.',','),q(sysNow().n),p.t].join(';')})].join('\r\n')}
-function puntosDXF(){const o=['999','Visor DXF - '+AUTOR,'999','Sistema: '+sysNow().n,'0','SECTION','2','HEADER','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','TABLES','0','TABLE','2','LAYER','70','2',
+function puntosDXF(){const o=['999','Herramientas de agrimensura - '+AUTOR,'999','Sistema: '+sysNow().n,'0','SECTION','2','HEADER','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','TABLES','0','TABLE','2','LAYER','70','2',
     '0','LAYER','2','PUNTOS_MEDIDOS','70','0','62','3','6','CONTINUOUS','0','LAYER','2','PUNTOS_NOMBRES','70','0','62','2','6','CONTINUOUS','0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES'];
   const f=v=>(v==null||!isFinite(v)?0:v).toFixed(4);
   for(const p of ptos){const [E,N]=ptoXY(p);o.push('0','POINT','8','PUNTOS_MEDIDOS','10',f(E),'20',f(N),'30',f(p.h));
@@ -24,7 +24,7 @@ function puntosDXF(){const o=['999','Visor DXF - '+AUTOR,'999','Sistema: '+sysNo
 function kmlDoc(nombre,cuerpo){return `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom"><Document><name>${xmlEsc(nombre)}</name>
 <atom:author><atom:name>${xmlEsc(AUTOR)}</atom:name></atom:author>
-<description>Generado con Visor DXF · ${xmlEsc(AUTOR)}. Sistema del plano: ${xmlEsc(sysNow().n)}.</description>
+<description>Generado con Herramientas de agrimensura · ${xmlEsc(AUTOR)}. Sistema del plano: ${xmlEsc(sysNow().n)}.</description>
 <Style id="pto"><IconStyle><color>ff6bd322</color><scale>0.8</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><scale>0.9</scale></LabelStyle></Style>
 <Style id="txt"><IconStyle><scale>0</scale></IconStyle><LabelStyle><scale>0.8</scale></LabelStyle></Style>
 ${cuerpo}</Document></kml>`}

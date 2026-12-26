@@ -1,4 +1,4 @@
-VISOR DXF - app para Android sin publicidad
+HERRAMIENTAS DE AGRIMENSURA - app para Android sin publicidad
 ===========================================
 
 Cómo generar el APK (una sola vez, en la PC):
@@ -13,12 +13,12 @@ Cómo instalarlo en el celular:
 1. Pasar app-debug.apk al celular (cable, Drive, WhatsApp a uno mismo, etc.).
 2. Tocarlo. Android va a pedir permitir "instalar apps desconocidas"
    para la app desde la que lo abriste: aceptar.
-3. Instalar. Queda el ícono "Visor DXF".
+3. Instalar. Queda el ícono "Herramientas de agrimensura".
 
 Uso:
 - Funciona sin internet.
-- Desde el administrador de archivos: tocar un .dxf > "Abrir con" > Visor DXF.
-  También se puede "Compartir" un archivo hacia Visor DXF.
+- Desde el administrador de archivos: tocar un .dxf > "Abrir con" > Herramientas de agrimensura.
+  También se puede "Compartir" un archivo hacia la app.
 - Dentro de la app: botón "Abrir archivo".
 - Los DWG no se abren: guardarlos como DXF desde el CAD
   o convertirlos con ODA File Converter (gratis, en la PC).
@@ -30,5 +30,5 @@ Opción sin instalar nada en la PC (GitHub):
 1. Crear una cuenta gratis en github.com y un repositorio nuevo.
 2. Subir el contenido de esta carpeta (incluida la carpeta .github).
 3. En la pestaña "Actions" se compila solo en unos minutos.
-4. Entrar a la ejecución terminada > "Artifacts" > VisorDXF-apk:
+4. Entrar a la ejecución terminada > "Artifacts" > HerramientasAgrimensura-apk:
    se descarga un zip con app-debug.apk adentro.

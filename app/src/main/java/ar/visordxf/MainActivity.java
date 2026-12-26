@@ -59,7 +59,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Locale;
 
-/** Visor DXF · Joaquín M. Otero, Ingeniero Agrimensor.
+/** Herramientas de agrimensura · Joaquín M. Otero, Ingeniero Agrimensor.
  *  WebView sin publicidad con el visor (assets/index.html) + GPS, receptor RTK por Bluetooth/WiFi, exportar y compartir. */
 public class MainActivity extends Activity {
     private static final int PICK = 1;
@@ -75,7 +75,7 @@ public class MainActivity extends Activity {
     private static final int ADJUNTAR = 4;
     private static final int PERM_BT = 5;
     private static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
-    private String guardarTexto = null;
+    private byte[] guardarDatos = null;
     private final ArrayList<File> adjuntos = new ArrayList<>();
     /* receptor RTK */
     private volatile boolean rxWanted = false;
@@ -284,19 +284,21 @@ public class MainActivity extends Activity {
         return s.isEmpty() ? "archivo" : s;
     }
 
-    private File escribir(String nombre, String texto) throws IOException {
+    private File escribir(String nombre, byte[] datos) throws IOException {
         File f = new File(Archivos.carpeta(this), limpio(nombre));
-        try (OutputStream o = new FileOutputStream(f)) { o.write(texto.getBytes(StandardCharsets.UTF_8)); }
+        try (OutputStream o = new FileOutputStream(f)) { o.write(datos); }
         return f;
     }
+
+    private static byte[] utf8(String t) { return t.getBytes(StandardCharsets.UTF_8); }
 
     private void exportado(boolean ok, String m) {
         js("window.__exportado&&window.__exportado(" + ok + "," + JSONObject.quote(m) + ")");
     }
 
-    private void compartir(String nombre, String mime, String texto) {
+    private void compartir(String nombre, String mime, byte[] datos) {
         try {
-            File f = escribir(nombre, texto);
+            File f = escribir(nombre, datos);
             Uri u = Archivos.uri(f);
             Intent i = new Intent(Intent.ACTION_SEND);
             i.setType(mime);
@@ -310,7 +312,7 @@ public class MainActivity extends Activity {
 
     private void abrirArchivo(String nombre, String mime, String texto) {
         try {
-            File f = escribir(nombre, texto);
+            File f = escribir(nombre, utf8(texto));
             Uri u = Archivos.uri(f);
             Intent i = new Intent(Intent.ACTION_VIEW);
             i.setDataAndType(u, mime);
@@ -324,8 +326,8 @@ public class MainActivity extends Activity {
         } catch (Exception e) { exportado(false, "No se pudo abrir el archivo."); }
     }
 
-    private void guardar(String nombre, String mime, String texto) {
-        guardarTexto = texto;
+    private void guardar(String nombre, String mime, byte[] datos) {
+        guardarDatos = datos;
         Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType(mime);
@@ -389,6 +391,17 @@ public class MainActivity extends Activity {
             try { startActivity(Intent.createChooser(i, "Enviar la devolución a Claude")); } catch (Exception ignored) { }
         }
         adjuntos.clear();
+    }
+
+    /** Pedido de texto a la app de Claude (Fotogrametría); si no está instalada, abre el menú de compartir. */
+    private void pedirAClaude(String texto) {
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, texto);
+        try { startActivity(new Intent(i).setPackage("com.anthropic.claude")); }
+        catch (Exception e) {
+            try { startActivity(Intent.createChooser(i, "Enviar el pedido a Claude")); } catch (Exception ignored) { }
+        }
     }
 
     /* ======================= HTTP POST (Notion) ======================= */
@@ -587,11 +600,11 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == GUARDAR) {
-            final String t = guardarTexto;
-            guardarTexto = null;
+            final byte[] t = guardarDatos;
+            guardarDatos = null;
             if (res != RESULT_OK || data == null || data.getData() == null || t == null) return;
             try (OutputStream o = getContentResolver().openOutputStream(data.getData())) {
-                o.write(t.getBytes(StandardCharsets.UTF_8));
+                o.write(t);
                 exportado(true, "Archivo guardado");
             } catch (Exception e) { exportado(false, "No se pudo guardar el archivo."); }
             return;
@@ -610,7 +623,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        /* la página cierra lo que esté abierto o vuelve al inicio; si ya está en el inicio, sale de la app */
+        web.evaluateJavascript("!!(window.__atras&&window.__atras())", r -> { if (!"true".equals(r)) finish(); });
     }
 
     private class Bridge {
@@ -674,8 +688,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void vibrate(int ms) {
             try { Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE); if (v != null) v.vibrate(VibrationEffect.createOneShot(Math.max(20, Math.min(ms, 2000)), VibrationEffect.DEFAULT_AMPLITUDE)); } catch (Exception ignored) { }
         }
-        @JavascriptInterface public void share(String n, String m, String t) { runOnUiThread(() -> compartir(n, m, t)); }
-        @JavascriptInterface public void save(String n, String m, String t) { runOnUiThread(() -> guardar(n, m, t)); }
+        @JavascriptInterface public void share(String n, String m, String t) { runOnUiThread(() -> compartir(n, m, utf8(t))); }
+        @JavascriptInterface public void save(String n, String m, String t) { runOnUiThread(() -> guardar(n, m, utf8(t))); }
+        /** Imágenes (croquis): el contenido viene en base64. */
+        @JavascriptInterface public void shareB64(String n, String m, String b) { byte[] d = Base64.decode(b, Base64.DEFAULT); runOnUiThread(() -> compartir(n, m, d)); }
+        @JavascriptInterface public void saveB64(String n, String m, String b) { byte[] d = Base64.decode(b, Base64.DEFAULT); runOnUiThread(() -> guardar(n, m, d)); }
+        /** Abre la app de Claude con un pedido escrito (sin adjuntos). */
+        @JavascriptInterface public void askClaude(String t) { runOnUiThread(() -> pedirAClaude(t)); }
         @JavascriptInterface public void openFile(String n, String m, String t) { runOnUiThread(() -> abrirArchivo(n, m, t)); }
         @JavascriptInterface public void pickAttachments() { runOnUiThread(MainActivity.this::elegirAdjuntos); }
         @JavascriptInterface public void sendToClaude(String t) { runOnUiThread(() -> enviarAClaude(t)); }

@@ -93,7 +93,7 @@ function avisoFotos(){const fl=fotosFaltan(),t=fotosPlano(),e=$('fotoSt');
   e.textContent=!t.length?'Este plano no tiene fotos insertadas.':fl.length?'Falta: '+fl.map(i=>i.n).join(', ')+'.':t.length===1?'Se ve '+t[0].n+'.':`Se ven las ${t.length} fotos del plano.`;
   const b=$('bFalta');b.hidden=!fl.length;if(fl.length)b.firstElementChild.textContent='Falta la foto '+fl[0].n}
 /* llegaron n fotos nuevas; conPlano = venían junto con un plano */
-window.__fotos=(n,conPlano)=>{leerFotos();msg('');const antes=fotosFaltan();let aviso='';
+window.__fotos=(n,conPlano)=>{irA('visor');leerFotos();msg('');const antes=fotosFaltan();let aviso='';
   if(!conPlano&&n===1&&antes.length&&![...fotosPlano()].some(i=>fotoDe(i)===ultimaFoto())){const u=ultimaFoto(),im=antes.find(i=>i.n===fotoEspera)||(antes.length===1?antes[0]:null);
     if(im&&u&&!u.mundo){const p=(u.w/u.h)/(im.w/im.h);if(Math.abs(p-1)<.02){fotoAlias.set(claveF(im.n),claveF(u.n))}
       else aviso=`La foto ${u.n} no tiene la misma proporción que ${im.n}: no es la del plano.`}}
@@ -101,7 +101,7 @@ window.__fotos=(n,conPlano)=>{leerFotos();msg('');const antes=fotosFaltan();let 
   if(aviso)toast(aviso,5000);else if(!conPlano){if(m)toast('Foto ubicada con su archivo de coordenadas.');
     else if(!fotosPlano().some(i=>fotoDe(i)))toast('Esa foto no trae ubicación: abrila junto con el DXF que la tiene insertada o con su archivo .jgw.',6000)}};
 const ultimaFoto=()=>[...fotos.values()].pop();
-window.__recibirErr=t=>{msg('');toast(t,5000)};
+window.__recibirErr=t=>{irA('visor');msg('');toast(t,5000)};
 /* navegador de escritorio: la foto se usa entera */
 async function fotoNavegador(file){const img=new Image();img.src=URL.createObjectURL(file);await img.decode();fotos.set(claveF(file.name),{id:'',n:file.name,w:img.naturalWidth,h:img.naturalHeight,max:0,img})}
 function iniciarFotos(){$('fotoOp').value=fotoOp;$('fotoOp').oninput=e=>{fotoOp=+e.target.value;cfg.set('fotoOp',fotoOp);req()};

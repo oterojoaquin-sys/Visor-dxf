@@ -15,14 +15,14 @@ jobs:
       - name: Revisar sintaxis de los JS
         run: for f in app/src/main/assets/js/*.js; do node --check "$f"; done
       - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - run: cp app/build/outputs/apk/debug/app-debug.apk VisorDXF.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk HerramientasAgrimensura.apk
       - uses: actions/upload-artifact@v4
-        with: { name: VisorDXF-apk, path: VisorDXF.apk }
+        with: { name: HerramientasAgrimensura-apk, path: HerramientasAgrimensura.apk }
       - name: Publicar en Releases
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
-        run: gh release create "v2.${{ github.run_number }}" VisorDXF.apk --title "Visor DXF 2.0 (compilación ${{ github.run_number }})" --notes "Visor DXF · Joaquín M. Otero, Ingeniero Agrimensor. Tocá VisorDXF.apk para descargarlo e instalarlo."
+        run: gh release create "v3.${{ github.run_number }}" HerramientasAgrimensura.apk --title "Herramientas de agrimensura 3.0 (compilación ${{ github.run_number }})" --notes "Herramientas de agrimensura · Joaquín M. Otero, Ingeniero Agrimensor. Tocá HerramientasAgrimensura.apk para descargarlo e instalarlo."
       - name: Guardar APK en la rama apk
         run: |
-          mkdir out && cp VisorDXF.apk out/ && cd out && git init -q && git checkout -q -b apk
+          mkdir out && cp HerramientasAgrimensura.apk out/ && cd out && git init -q && git checkout -q -b apk
           git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "APK"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk

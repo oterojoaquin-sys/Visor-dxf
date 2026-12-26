@@ -1,8 +1,8 @@
-# Visor DXF – cómo está organizada la app
+# Herramientas de agrimensura – cómo está organizada la app
 
 Autor: Joaquín M. Otero · Ingeniero Agrimensor.
 
-App Android sin publicidad para ver planos DXF, pensada para agrimensura.
+App Android sin publicidad para agrimensura: anotador de campo, visor DXF, trabajos y fotogrametría. El paquete sigue siendo `ar.visordxf` para no perder los datos guardados.
 
 ## Partes
 
@@ -14,6 +14,7 @@ app/src/main/
 ├── AndroidManifest.xml                  ← permisos (internet, ubicación) y "Abrir con" para .dxf
 └── assets/                              ← la app en sí (HTML + JS, funciona sin internet)
     ├── index.html        ← pantalla: encabezado con la marca, franja de estado, paneles, barra inferior
+    ├── css/retro.css    ← estilo de inicio, anotador y fotogrametría
     ├── img/              ← marca Otero (marca.svg, isotipo.svg)
     ├── lib/              ← LibreDWG en WebAssembly (de mlightcad/libredwg-web v0.9.16, GPL-3.0): libredwg-web.js adaptado a script común + libredwg-web.wasm
     └── js/
@@ -32,6 +33,10 @@ app/src/main/
         ├── trabajos.js     base de Notion "Gestión de trámites" y devoluciones → Claude
         ├── ui.js           barra inferior, paneles, capas, abrir archivos, fondo, tema
         ├── ejemplo.js      plano de ejemplo
+        ├── marca.js        logo como trazo, para las imágenes exportadas
+        ├── trazos.js       anotador: reconocimiento de trazos y cuentas (sin pantalla, se puede probar con node)
+        ├── croquis.js      anotador: pantalla, cotas, gestos, croquis guardados, imagen
+        ├── inicio.js       pantalla de inicio, botón Atrás y Fotogrametría
         └── main.js         arranque
 ```
 
@@ -52,6 +57,8 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 | `btList()` | equipos Bluetooth vinculados (JSON) o `PERMISO` / `SIN_BT` / `APAGADO` |
 | `keepOn / vibrate` | pantalla encendida, vibración al llegar al punto |
 | `share / save / openFile(nombre, tipo, texto)` | compartir, guardar (selector de carpeta) o abrir (Google Earth) un archivo exportado |
+| `shareB64 / saveB64(nombre, tipo, base64)` | compartir o guardar una imagen (croquis) |
+| `askClaude(texto)` | abrir la app de Claude con un pedido escrito |
 | `pickAttachments / sendToClaude(texto)` | adjuntar fotos/PDF y mandar la devolución a la app de Claude |
 | `httpPost(url, encabezados, cuerpo, id)` | POST solo a `api.notion.com` → `window.__http` |
 

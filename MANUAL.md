@@ -1,18 +1,37 @@
-# Visor DXF 2.0 — Minimanual de uso
+# Herramientas de agrimensura 3.0 — Minimanual de uso
 
 **Joaquín M. Otero · Ingeniero Agrimensor**
 
-App para ver planos DXF en el celular, replantear con el GPS RTK, tomar puntos y consultar los trabajos. No tiene publicidad.
+App para hacer croquis en terreno, ver planos DXF en el celular, replantear con el GPS RTK, tomar puntos, consultar los trabajos y pedir procesamientos de vuelos. No tiene publicidad.
 
 ---
 
 ## 1. Instalar o actualizar
 
-1. Abrí el repositorio **Visor-dxf** en GitHub → **Releases** → la versión más nueva → tocá **VisorDXF.apk**.
+1. Abrí el repositorio **Visor-dxf** en GitHub → **Releases** → la versión más nueva → tocá **HerramientasAgrimensura.apk**.
 2. Abrí el archivo descargado. Si Android lo pide, permití "instalar apps desconocidas" para el navegador.
-3. Si ya tenías la versión anterior, se actualiza sin perder nada.
+3. Si Android no deja instalarla encima de la anterior, exportá primero tus puntos, desinstalá la versión vieja e instalá la nueva.
 
-## 2. La pantalla
+## 2. Pantalla de inicio
+
+Al abrir la app elegís: **Anotador**, **Visor DXF**, **Base de datos Notion**, **Fotogrametría**, **Agenda** e **IA** (estas dos últimas, en preparación). Para volver al inicio: la casita, el isotipo del visor o el botón Atrás.
+
+### Anotador (croquis de campo)
+
+- **Dibujar:** hacé la figura con el dedo, de un trazo. Se endereza y se cierra sola, aunque falte el último lado. También podés ir pared por pared: cada línea sigue a la anterior.
+- **Semicubierto:** hacé una cruz adentro de la figura, en uno o dos trazos.
+- **Cotas:** al terminar la figura aparece el teclado con el primer lado marcado. **OK** pasa al siguiente. Más tarde, tocá cualquier línea para poner o cambiar su cota. Se pueden sumar tramos: `3,20 + 1,15`. Los lados sin medir muestran un `8,88` apagado.
+- **Tocar adentro de una figura:** muestra superficie y perímetro (en figuras a escuadra y triángulos), avisa si las medidas no cierran, y permite ponerle nombre, abrirla, moverla (o mover una esquina) o borrarla.
+- **Libre** no corrige el trazo. **Texto** escribe donde tocás. **Borrar** borra lo que tocás o tachás. Dos dedos: mover y agrandar.
+- **Menú (≡):** croquis guardados, croquis nuevo, compartir o guardar como imagen con tu marca, y pantalla clara para el sol. Todo queda guardado en el celular.
+
+El croquis no está a escala: valen las cotas escritas.
+
+### Fotogrametría
+
+Elegí el disco (PC o G), escribí la carpeta del vuelo y marcá los pasos. **Enviar el pedido a Claude** abre la app de Claude con el pedido escrito. El trabajo se hace en la PC, que tiene que estar prendida, con la app de Claude abierta y la carpeta conectada.
+
+## 2 bis. La pantalla del visor
 
 - **Arriba:** tu marca, el nombre del plano y el botón **Abrir**.
 - **Franja de estado** (con la posición activa): calidad (**RTK FIX** en verde, **FLOAT** en naranja, **Autónomo** en rojo), satélites, precisión, edad de la corrección y coordenadas X, Y, Z.
@@ -22,7 +41,7 @@ App para ver planos DXF en el celular, replantear con el GPS RTK, tomar puntos y
 
 ## 3. Abrir un plano
 
-- **Abrir** → elegí el DXF, o desde el administrador de archivos: tocá el DXF → *Abrir con* → **Visor DXF**. También podés *Compartir* el archivo hacia la app.
+- **Abrir** → elegí el DXF, o desde el administrador de archivos: tocá el DXF → *Abrir con* → **Herramientas de agrimensura**. También podés *Compartir* el archivo hacia la app.
 - Los DWG también se abren (la primera vez tarda unos segundos).
 - **Con foto de fondo (ortofoto):** el DXF y la foto son dos archivos. Abrí el **ZIP** que trae los dos, o en **Abrir** elegí los dos juntos (mantené apretado el primero y tocá el segundo). Si abriste solo el DXF, tocá **Elegir foto** en el aviso.
 - La foto se apaga desde **Capas** y se aclara desde **Más → Intensidad de la foto**. Tiene que ser JPG, PNG o WebP; TIFF no.
@@ -125,4 +144,4 @@ Los puntos quedan guardados en el celular aunque cierres la app. Guardan latitud
 
 ---
 
-*Visor DXF · desarrollado por Joaquín M. Otero, Ingeniero Agrimensor.*
+*Herramientas de agrimensura · desarrollado por Joaquín M. Otero, Ingeniero Agrimensor.*

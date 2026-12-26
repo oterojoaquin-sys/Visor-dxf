@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="author" content="Joaquín M. Otero · Ingeniero Agrimensor">
-<title>Visor DXF · Otero</title>
+<title>Herramientas de agrimensura · Otero</title>
+<link rel="stylesheet" href="css/retro.css">
 <style>
 :root{color-scheme:light dark;--bar:light-dark(#ececea,#0b0b0b);--ink:light-dark(#111,#f2f2f0);--mut:light-dark(#5b5b57,#9d9d98);--pan:light-dark(#fff,#1b1b1a);--pan2:light-dark(#f4f4f2,#242423);--line:light-dark(#cfcfca,#353533);--acc:#ffe600;--ok:#30a46c;--warn:#f5a524;--bad:#e5484d;--blue:#2b7fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -34,9 +35,9 @@ h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* inicio con la marca */
-#splash{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .4s}
+#splash{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 20px;text-align:center;transition:opacity .4s}
 #splash img{width:min(78vw,420px)}
-#splash div{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#bdbdb8}
+#splash div{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#19e6d6}
 #splash.fuera{opacity:0;pointer-events:none}
 
 /* encabezado */
@@ -114,11 +115,66 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 </style>
 </head>
 <body>
-<div id="splash"><img src="img/marca.svg" alt="Otero · Joaquín M. Otero, Ingeniero Agrimensor"><div>Visor DXF</div></div>
+<div id="splash"><img src="img/marca.svg" alt="Otero · Joaquín M. Otero, Ingeniero Agrimensor"><div>Herramientas de agrimensura</div></div>
+
+<section class="retro" id="inicio">
+  <img class="logo" src="img/marca.svg" alt="Otero · Joaquín M. Otero, Ingeniero Agrimensor">
+  <div class="lcd"><div><h1 id="iAv">Herramientas de agrimensura</h1><div class="fe" id="iFe"></div></div><div class="ho" id="iHo"></div></div>
+  <div class="teclas">
+    <button data-ir="cq"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V8l7-4 9 4v12zM4 20l16-12M4 8l16 12"/></svg><span>Anotador<small>Croquis y cotas en terreno</small></span></button>
+    <button data-ir="visor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 15l6-6 5 5 7-8"/><path d="M9 9v12M14 14v7"/></svg><span>Visor DXF<small>Planos, RTK y replanteo</small></span></button>
+    <button data-ir="trab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0"/></svg><span>Base de datos Notion<small>Gestión de trámites</small></span></button>
+    <button data-ir="fg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M12 9v6M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></svg><span>Fotogrametría<small>Procesar vuelos en la PC</small></span></button>
+    <button data-ir="pend" class="pend" data-n="Agenda"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 14h3M8 17h6"/></svg><span>Agenda<small>En preparación</small></span></button>
+    <button data-ir="pend" class="pend" data-n="IA"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4M10 10h4v4h-4z"/></svg><span>IA<small>En preparación</small></span></button>
+  </div>
+</section>
+
+<section class="retro" id="cq" hidden>
+  <div class="cab"><button data-inicio aria-label="Volver al inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd" id="cqLcd" role="button" aria-label="Cambiar el nombre del croquis"><b id="cqNm"></b><span id="cqSt" aria-live="polite"></span></div><button id="cqB" aria-label="Croquis guardados y compartir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+  <div id="cqP"><canvas id="cqC"></canvas><div id="cqAy"><div>Dibujá la figura de un trazo:<br>se endereza y se cierra sola.<br><br>Hacé una cruz adentro para semicubierto.<br>Tocá un lado para poner la cota.<br>Dos dedos para mover y agrandar.</div></div></div>
+  <div id="cqSel" hidden></div>
+  <div id="cqT">
+    <button data-m="dibujar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6h16v14z"/></svg>Dibujar</button>
+    <button data-m="libre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c4-12 6 8 10-2s4-8 8-6"/></svg>Libre</button>
+    <button data-m="texto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v15"/></svg>Texto</button>
+    <button data-m="borrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19l-5-5L13 4l7 7-8 8zM8 9l7 7M8 20h12"/></svg>Borrar</button>
+    <button data-a="des"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 010 12H8"/></svg>Deshacer</button>
+    <button data-a="enc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ver todo</button>
+  </div>
+  <div id="cqK" hidden>
+    <div class="lcd"><small id="cqKl"></small><span id="cqKv"></span></div>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="bk" class="f" aria-label="Borrar cifra">◄ Borra</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="+" class="f" style="font-size:24px" aria-label="Más">+</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="sig" class="f">Otro lado</button>
+    <button data-k=",">,</button><button data-k="0">0</button><button data-k="x" class="f">Cerrar</button><button data-k="ok" class="ok">OK</button>
+  </div>
+  <div class="cuadro" id="cqM" hidden><div>
+    <div class="par"><button id="cqNue" class="ok">Croquis nuevo</button><button id="cqMx">Volver</button></div>
+    <h2>Mandar este croquis</h2>
+    <div class="par"><button id="cqCom">Compartir imagen</button><button id="cqGua">Guardar imagen</button></div>
+    <h2>Opciones</h2>
+    <div class="par"><button id="cqAutoB">Pedir cotas al dibujar</button><button id="cqSolB">Pantalla para el sol</button></div>
+    <h2>Croquis guardados</h2><div id="cqL" style="display:grid;gap:8px"></div>
+  </div></div>
+  <div class="cuadro arriba" id="cqPed" hidden><div><label id="cqPt" for="cqPi"></label><input id="cqPi" autocomplete="off"><div class="par"><button id="cqPno">Cancelar</button><button id="cqPok" class="ok">OK</button></div></div></div>
+</section>
+
+<section class="retro" id="fg" hidden>
+  <div class="cab"><button data-inicio aria-label="Volver al inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd"><b>Fotogrametría</b><span>El trabajo se hace en la PC</span></div></div>
+  <h2>Dónde está el vuelo</h2>
+  <div class="par" id="fgD"><button data-d="la PC">Disco de la PC</button><button data-d="G">Disco G</button></div>
+  <label for="fgC">Carpeta</label><input id="fgC" autocomplete="off" autocapitalize="off" placeholder="Vuelos\Manzana 30">
+  <h2>Qué hay que hacer</h2><div class="tildes" id="fgT"></div>
+  <label for="fgO">Indicaciones (opcional)</label><textarea id="fgO"></textarea>
+  <button id="fgE" class="ok">Enviar el pedido a Claude</button>
+  <p id="fgA" aria-live="polite" style="color:var(--tq)"></p>
+  <p>Se abre la app de Claude con el pedido escrito. La PC tiene que estar prendida, con la app de Claude abierta y la carpeta conectada.</p>
+</section>
 
 <header>
-  <svg class="iso" viewBox="0 0 249 262" aria-hidden="true"><path fill-rule="evenodd" d="M132.33,106.0 L92.0,146.33 L92.0,147.0 L134.67,189.67 L135.33,189.67 L175.67,149.33 L175.67,148.33 L133.33,106.0ZM180.33,59.0 L179.0,59.0 L146.33,92.33 L195.0,140.67 L197.0,143.67 L198.0,147.0 L197.67,151.67 L196.0,155.33 L141.67,209.67 L139.33,211.0 L133.33,211.67 L130.67,211.0 L127.33,209.0 L78.33,160.0 L46.0,192.33 L46.0,193.33 L97.67,244.67 L111.0,254.67 L116.67,257.67 L125.0,260.67 L130.67,261.67 L140.0,261.67 L148.67,259.67 L158.0,255.33 L170.33,246.67 L233.67,183.33 L239.67,175.33 L243.67,168.67 L247.67,158.33 L249.0,149.67 L248.67,142.67 L247.67,137.67 L245.67,131.67 L242.33,125.0 L238.0,118.33 L230.67,109.33ZM148.33,0.0 L147.33,0.0 L0.0,147.33 L0.0,148.67 L32.0,180.33 L32.67,180.33 L180.33,32.67 L180.33,32.0Z"/></svg>
-  <div class="tt"><h1>Visor DXF<small>OTERO</small></h1><span id="fn">Plano de ejemplo</span></div>
+  <button id="bIni" aria-label="Volver al inicio"><svg viewBox="0 0 249 262" aria-hidden="true"><path fill-rule="evenodd" d="M132.33,106.0 L92.0,146.33 L92.0,147.0 L134.67,189.67 L135.33,189.67 L175.67,149.33 L175.67,148.33 L133.33,106.0ZM180.33,59.0 L179.0,59.0 L146.33,92.33 L195.0,140.67 L197.0,143.67 L198.0,147.0 L197.67,151.67 L196.0,155.33 L141.67,209.67 L139.33,211.0 L133.33,211.67 L130.67,211.0 L127.33,209.0 L78.33,160.0 L46.0,192.33 L46.0,193.33 L97.67,244.67 L111.0,254.67 L116.67,257.67 L125.0,260.67 L130.67,261.67 L140.0,261.67 L148.67,259.67 L158.0,255.33 L170.33,246.67 L233.67,183.33 L239.67,175.33 L243.67,168.67 L247.67,158.33 L249.0,149.67 L248.67,142.67 L247.67,137.67 L245.67,131.67 L242.33,125.0 L238.0,118.33 L230.67,109.33ZM148.33,0.0 L147.33,0.0 L0.0,147.33 L0.0,148.67 L32.0,180.33 L32.67,180.33 L180.33,32.67 L180.33,32.0Z"/></svg></button>
+  <div class="tt"><em>OTERO</em><h1>Visor DXF</h1><span id="fn">Plano de ejemplo</span></div>
   <button id="bOpen">Abrir</button>
   <input id="file" type="file" multiple hidden>
 </header>
@@ -231,7 +287,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
       <div class="bts"><button id="bArba">Buscar parcela en ARBA</button><button id="bTema">Fondo claro</button></div>
       <h3>Acerca de</h3>
       <div class="marca"><img src="img/marca.svg" alt="Otero · Joaquín M. Otero, Ingeniero Agrimensor"></div>
-      <p class="nota" id="version">Visor DXF · desarrollado por Joaquín M. Otero, Ingeniero Agrimensor. Sin publicidad.</p>
+      <p class="nota" id="version">Herramientas de agrimensura · desarrollado por Joaquín M. Otero, Ingeniero Agrimensor. Sin publicidad.</p>
     </div></section>
 
   <section class="hoja" id="h-arba"><div class="hd"><h2>Parcela en ARBA</h2><button class="x" data-cerrar>×</button></div>
@@ -267,6 +323,10 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 <script src="js/dwg.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ejemplo.js"></script>
+<script src="js/marca.js"></script>
+<script src="js/trazos.js"></script>
+<script src="js/croquis.js"></script>
+<script src="js/inicio.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

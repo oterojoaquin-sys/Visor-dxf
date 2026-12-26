@@ -32,7 +32,7 @@ function openBuf(buf,name){const h=new TextDecoder('latin1').decode(new Uint8Arr
   let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{txt=new TextDecoder('windows-1252').decode(buf)}
   setTimeout(()=>load(txt,name),30)}
 /* archivo recibido desde la app Android ("Abrir con") */
-window.__check=()=>{try{const A=window.Android;if(!A||!A.hasPending())return;const n=A.pendingName();msg('Leyendo '+n+'…');
+window.__check=()=>{try{const A=window.Android;if(!A||!A.hasPending())return;if(window.irA)irA('visor');const n=A.pendingName();msg('Leyendo '+n+'…');
   const b=atob(A.pendingData()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);openBuf(u.buffer,n)}catch(err){msg('No se pudo abrir: '+err.message)}};
 
 /* ---------- medir ---------- */
@@ -50,7 +50,7 @@ function iniciarMas(){const fs=$('fondoSel'),pint=()=>{for(const b of fs.childre
   $('bArba').onclick=()=>abrirHoja('h-arba');
   const tema=()=>{$('bTema').textContent=dark?'Fondo claro':'Fondo oscuro';document.documentElement.dataset.theme=dark?'dark':'light'};
   dark=cfg.get('oscuro',true);tema();$('bTema').onclick=()=>{dark=!dark;cfg.set('oscuro',dark);tema();layList();req()};
-  $('version').textContent=`Visor DXF ${VERSION} · desarrollado por Joaquín M. Otero, Ingeniero Agrimensor. Sin publicidad.`}
+  $('version').textContent=`Herramientas de agrimensura ${VERSION} · desarrollado por Joaquín M. Otero, Ingeniero Agrimensor. Sin publicidad.`}
 
 $('fAjustar').onclick=fit;
 new ResizeObserver(()=>{const f=!cv.width;resize();if(f)fit()}).observe(cv);

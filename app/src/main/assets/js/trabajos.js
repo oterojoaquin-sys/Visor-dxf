@@ -71,7 +71,7 @@ function formDevolucion(t){const d=$('tDet');adjuntos=[];
     else{const c=$('dvCli').value.trim(),p=$('dvPda').value.trim();if(c)L.push('Trabajo / cliente: '+c);if(p)L.push('Partido-partida: '+p)}
     L.push('Devuelto por: '+$('dvOrg').value,'Fecha de la devolución: '+hoy,'','Observaciones del visador:',obs||'(ver adjuntos)','',
       adjuntos.length?`Adjunto ${adjuntos.length} archivo(s) de la devolución.`:'',
-      'Pedido: sumá esta devolución al registro de observaciones de los visadores, clasificá cada observación y actualizá el checklist de previsado. Si corresponde, marcá el trámite como DEVUELTO en Notion.','','— Enviado desde Visor DXF · '+AUTOR);
+      'Pedido: sumá esta devolución al registro de observaciones de los visadores, clasificá cada observación y actualizá el checklist de previsado. Si corresponde, marcá el trámite como DEVUELTO en Notion.','','— Enviado desde Herramientas de agrimensura · '+AUTOR);
     const txt=L.filter((x,i)=>x!==''||L[i-1]!=='').join('\n');copiar(txt);
     try{if(window.Android&&Android.sendToClaude){Android.sendToClaude(txt);return}}catch{}toast('Texto copiado: pegalo en Claude.')}}
 window.__adjuntos=json=>{try{adjuntos=JSON.parse(json)}catch{adjuntos=[]}const e=$('dvAdjTx');if(e)e.textContent=adjuntos.length?'Adjuntos: '+adjuntos.join(', '):'Sin adjuntos.'};

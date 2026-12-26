@@ -1,5 +1,11 @@
 # Cambios
 
+## 3.0
+- Nuevo nombre: Herramientas de agrimensura. Pantalla de inicio negra y turquesa con la marca Otero: Anotador, Visor DXF, Base de datos Notion, Fotogrametría, Agenda e IA (estas dos, en preparación).
+- Anotador: croquis de campo con el dedo. Figuras que se enderezan y se cierran solas, cruz de semicubierto, cotas tipeadas por lado, nombres, textos, superficie y control de cierre, varios croquis guardados, imagen con la marca para compartir.
+- Fotogrametría: arma el pedido de procesamiento de un vuelo y lo manda a Claude para ejecutarlo en la PC.
+- El botón Atrás de Android vuelve al inicio en lugar de cerrar la app.
+
 ## 2.2
 - Muestra la foto de fondo (ortofoto) insertada en el DXF, en su posición, escala y giro, tanto en el modelo como en los layouts. Se prende y apaga con su capa.
 - Abre un ZIP con el DXF y la foto adentro, o los dos archivos elegidos juntos. Si falta la foto, marca el contorno y deja elegirla.
