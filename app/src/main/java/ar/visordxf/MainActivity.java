@@ -590,6 +590,12 @@ public class MainActivity extends Activity {
                     }
                 } catch (Exception | OutOfMemoryError e) { t.errores.add("No se pudo abrir " + n + "."); }
             }
+            terminar(t);
+        }).start();
+    }
+
+    /** Entrega a la página lo que trajo una tanda (del celular o de la PC). Se llama fuera del hilo de la pantalla. */
+    private void terminar(Tanda t) {
             for (String[] m : t.mundos) fotos.mundo(m[0], m[1]);
             if (t.plano != null) {
                 if (!t.nombre.toLowerCase(Locale.ROOT).endsWith(".croquis")) recordar(t.nombre, t.plano);
@@ -600,7 +606,78 @@ public class MainActivity extends Activity {
             if (t.fotos > 0) js("window.__fotos&&window.__fotos(" + t.fotos + "," + (t.plano != null) + ")");
             if (!t.errores.isEmpty()) js("window.__recibirErr&&window.__recibirErr(" + JSONObject.quote(t.errores.get(0)) + ")");
             if (t.fotos > 0) fotos.preparar();
+    }
+
+    /* ======================= PC vinculada (Puente PC por Tailscale) ======================= */
+    /** Solo direcciones de la red privada de Tailscale, siempre cifradas. */
+    private static HttpURLConnection pcAbrir(String host, String clave, String metodo, String pedido) throws IOException {
+        if (host == null || !host.matches("(?i)[a-z0-9-]+(\\.[a-z0-9-]+)*\\.ts\\.net")) throw new IOException("dirección no válida");
+        if (!pedido.startsWith("/")) throw new IOException("pedido no válido");
+        HttpURLConnection c = (HttpURLConnection) new URL("https://" + host + pedido).openConnection();
+        c.setInstanceFollowRedirects(false);
+        c.setConnectTimeout(8000);
+        c.setReadTimeout(60000);
+        c.setRequestMethod(metodo);
+        c.setRequestProperty("Authorization", "Bearer " + clave);
+        return c;
+    }
+
+    /** GET o PUT chico: responde en window.__http(id, código, base64). */
+    private void pcPedir(String host, String clave, String metodo, String pedido, String cuerpo64, String id) {
+        final String sid = id.replaceAll("[^A-Za-z0-9]", "");
+        new Thread(() -> {
+            int code = 0;
+            String b64 = "";
+            try {
+                boolean put = "PUT".equals(metodo);
+                HttpURLConnection c = pcAbrir(host, clave, put ? "PUT" : "GET", pedido);
+                if (put) {
+                    byte[] d = Base64.decode(cuerpo64, Base64.DEFAULT);
+                    c.setDoOutput(true);
+                    c.setFixedLengthStreamingMode(d.length);
+                    try (OutputStream o = c.getOutputStream()) { o.write(d); }
+                }
+                code = c.getResponseCode();
+                try (InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream()) {
+                    if (in != null) {
+                        ByteArrayOutputStream o = new ByteArrayOutputStream();
+                        Fotos.copiar(in, o);
+                        b64 = Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+                    }
+                }
+                c.disconnect();
+            } catch (Exception | OutOfMemoryError e) { code = 0; }
+            js("window.__http&&window.__http('" + sid + "'," + code + ",'" + b64 + "')");
         }).start();
+    }
+
+    /** Trae archivos de la PC y los abre igual que si estuvieran en el celular. pedidos: [[pedido, nombre]…] */
+    private void pcTraer(String host, String clave, String pedidos) {
+        new Thread(() -> {
+            Tanda t = new Tanda();
+            try {
+                JSONArray a = new JSONArray(pedidos);
+                for (int k = 0; k < a.length(); k++) {
+                    String nombre = a.getJSONArray(k).getString(1);
+                    try {
+                        HttpURLConnection c = pcAbrir(host, clave, "GET", a.getJSONArray(k).getString(0));
+                        if (c.getResponseCode() != 200) throw new IOException();
+                        try (BufferedInputStream in = new BufferedInputStream(c.getInputStream(), 65536)) {
+                            if (nombre.toLowerCase(Locale.ROOT).endsWith(".zip")) leerZip(in, t); else clasificar(nombre, in, t);
+                        }
+                        c.disconnect();
+                    } catch (Exception | OutOfMemoryError e) { t.errores.add("No se pudo traer " + nombre + " de la PC."); }
+                }
+            } catch (Exception e) { t.errores.add("No se pudo traer el archivo de la PC."); }
+            terminar(t);
+        }).start();
+    }
+
+    /** Escritorio remoto de Chrome: para ver y manejar la pantalla de la PC. */
+    private void verPantallaPc() {
+        Intent i = getPackageManager().getLaunchIntentForPackage("com.google.chromeremotedesktop");
+        if (i == null) i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.google.chromeremotedesktop"));
+        try { startActivity(i); } catch (Exception e) { exportado(false, "No se pudo abrir el escritorio remoto."); }
     }
 
     private void leerZip(InputStream in, Tanda t) throws IOException {
@@ -755,6 +832,17 @@ public class MainActivity extends Activity {
         /** Abre la app de Claude con un pedido escrito (sin adjuntos). */
         @JavascriptInterface public void askClaude(String t) { runOnUiThread(() -> pedirAClaude(t)); }
         @JavascriptInterface public void openFile(String n, String m, String t) { runOnUiThread(() -> abrirArchivo(n, m, t)); }
+        /** PC vinculada */
+        @JavascriptInterface public void pc(String host, String clave, String metodo, String pedido, String cuerpo64, String id) { pcPedir(host, clave, metodo, pedido, cuerpo64, id); }
+        @JavascriptInterface public void pcTraer(String host, String clave, String pedidos) { MainActivity.this.pcTraer(host, clave, pedidos); }
+        @JavascriptInterface public void pcPantalla() { runOnUiThread(MainActivity.this::verPantallaPc); }
+        @JavascriptInterface public void abrirTailscale() {
+            runOnUiThread(() -> {
+                Intent i = getPackageManager().getLaunchIntentForPackage("com.tailscale.ipn");
+                if (i == null) i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.tailscale.ipn"));
+                try { startActivity(i); } catch (Exception ignored) { }
+            });
+        }
         /** Escritura a mano: prepararLetra baja el lector la primera vez; leerLetra responde en window.__letra(id, estado, candidatos). */
         @JavascriptInterface public void prepararLetra() { runOnUiThread(() -> letra.preparar()); }
         @JavascriptInterface public void leerLetra(String datos, String antes, int id) { runOnUiThread(() -> letra.leer(datos, antes, id)); }

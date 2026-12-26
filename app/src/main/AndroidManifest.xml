@@ -13,6 +13,8 @@
     <queries>
         <package android:name="com.anthropic.claude" />
         <package android:name="com.google.earth" />
+        <package android:name="com.google.chromeremotedesktop" />
+        <package android:name="com.tailscale.ipn" />
         <package android:name="com.whatsapp.w4b" />
         <package android:name="com.whatsapp" />
         <intent><action android:name="android.intent.action.SEND" /><data android:mimeType="*/*" /></intent>

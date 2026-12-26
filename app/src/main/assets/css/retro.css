@@ -87,3 +87,8 @@ header .tt em{font-style:normal;font-size:10.5px;letter-spacing:.2em;color:#19e6
 .res{display:flex;flex-direction:column;gap:3px;padding:10px 12px;font-size:12.5px;line-height:1.45}.res b{font-size:14px}
 #fgLi .li button{padding-top:8px;padding-bottom:8px}#fgLi .li>button:first-child{line-height:1.35}
 #inicio .teclas button:last-child:nth-child(odd){grid-column:1/-1}#waM p{margin:0;font-size:14.5px;line-height:1.55;color:var(--tinta)}
+/* PC vinculada */
+#pc .col{flex:1;min-height:0}#pcV{overflow-y:auto}#pcE{gap:8px}#pcV p{margin:0;font-size:14.5px;line-height:1.55;color:var(--tinta)}#pcV>*,#pcE>*{flex-shrink:0}#pcAv{margin:0;font-size:13.5px;line-height:1.45}#pcAv:empty{display:none}
+#pcCa{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}#pcCa button{flex:none;min-height:42px;font-size:13px;padding:0 10px;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pcLi.col{flex:1 1 0;min-height:120px;overflow-y:auto;gap:6px}#pcLi>*{flex-shrink:0}#pcLi p{margin:10px 2px;color:var(--cel);font-size:14px}#pcLi button{display:flex;align-items:center;gap:11px;text-align:left;font-size:15px;color:var(--tinta);min-height:52px;border-bottom-width:2px}#pcLi button svg{flex:none;color:var(--tq)}#pcLi span{overflow-wrap:anywhere;line-height:1.3}#pcLi small{display:block;font-weight:500;font-size:12px;color:var(--cel)}#pcLi .no{opacity:.5}
+#inicio small.si{color:var(--tq)}.par[hidden]{display:none}

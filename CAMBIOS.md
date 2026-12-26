@@ -1,5 +1,10 @@
 # Cambios
 
+## 3.1
+- PC: explora los discos de la PC desde el celular mientras esté prendida, abre planos y fotos en el visor y guarda croquis allá. Usa Puente PC (carpeta `puente/`) por la red privada de Tailscale. No borra, no reemplaza y no ejecuta nada.
+- Fotogrametría: las carpetas de origen y destino, los fijos y los crudos de la base se eligen explorando la PC.
+- Acceso al escritorio remoto de Chrome para ver la pantalla de la PC.
+
 ## 3.0
 - Nuevo nombre: Herramientas de agrimensura. Pantalla de inicio negra y turquesa con la marca Otero: Anotador, Visor DXF, Base de datos Notion, Fotogrametría, Agenda e IA (estas dos, en preparación).
 - Anotador: croquis de campo con el dedo. Figuras que se enderezan y se cierran solas, cruz de semicubierto, cotas tipeadas por lado, nombres, textos, superficie y control de cierre, varios croquis guardados, imagen con la marca para compartir.

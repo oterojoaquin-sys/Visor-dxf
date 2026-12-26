@@ -35,6 +35,21 @@ Al abrir la app elegís: **Anotador**, **Visor DXF**, **Base de datos Notion**, 
 
 Lo que no confirmaste queda a ojo: ahí valen las cotas escritas.
 
+### PC
+
+Muestra los discos de tu PC siempre que esté prendida, estés donde estés. Tocá un plano (DXF, DWG, ZIP), una foto o un `.croquis` y se abre en la app. En el croquis, **Guardar o compartir → Guardar en la PC** deja el archivo en la carpeta que elijas.
+
+**Vincular (una sola vez):**
+
+1. En la PC, instalá Tailscale (<https://tailscale.com/download/windows>) y entrá con tu cuenta.
+2. En la PC, abrí **PuentePC.exe**. Se abre un panel: tocá **Vincular** y **Activar** el arranque con Windows. La primera vez, Tailscale puede pedir que aceptes en su página.
+3. En el celular, instalá Tailscale y entrá con la misma cuenta.
+4. En la app: **PC** → copiá la dirección y la clave que muestra el panel → **Vincular**.
+
+La PC tiene que estar prendida, con tu sesión de Windows iniciada y sin suspender. Puente PC pide la clave en cada pedido, no borra, no reemplaza, no ejecuta nada y no muestra las carpetas del sistema. Si perdés el celular, cambiá la clave desde el panel.
+
+**Ver la pantalla** abre el Escritorio Remoto de Chrome, que se configura aparte en <https://remotedesktop.google.com/access>.
+
 ### WhatsApp laboral
 
 Abre WhatsApp Business. En **Base de datos Notion**, cada trabajo con teléfono tiene el botón **WhatsApp** para escribirle al cliente. Si el número laboral está en otro teléfono, instalá WhatsApp Business en este y vinculalo como dispositivo complementario: en el teléfono del trabajo, *Dispositivos vinculados → Vincular un dispositivo*, y escaneá el código. Abrí WhatsApp en ese teléfono al menos cada 14 días para que no se desvincule.
@@ -47,7 +62,7 @@ Abre el facturador oficial para monotributistas (tiques C a consumidor final). S
 
 Cada vuelo es un **proyecto** con su ficha, que queda guardada en el celular.
 
-1. **Proyecto nuevo:** nombre, fecha, disco y carpeta. El **nombre especial** (por ejemplo `FG-20261226 Manzana 30`) se arma solo y se puede cambiar.
+1. **Proyecto nuevo:** nombre, fecha, disco y carpeta. Con la PC vinculada, **Explorar la PC** deja elegir las carpetas. El **nombre especial** (por ejemplo `FG-20261226 Manzana 30`) se arma solo y se puede cambiar.
 2. **Sistema de coordenadas:** marco (POSGAR 2007, POSGAR 94, Campo Inchauspe, WGS 84), faja, UTM o meridiano propio con falso Este, falso Norte y escala. Se puede copiar de los sistemas del visor. El pedido lleva el WKT para el `.prj`.
 3. **Base y GPS, Vuelo y cámara, Puntos fijos y de chequeo, Procesamiento:** completá lo que tengas. Podés incluir los puntos tomados con la app.
 4. Marcá los pasos en **Qué hacer ahora**. **Ver el pedido** lo muestra antes de mandarlo.

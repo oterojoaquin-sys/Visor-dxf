@@ -298,9 +298,9 @@ $('cqSolB').onclick=()=>{cqSol=!cqSol;cfg.set('croquisSol',cqSol);cqMenu();cqPin
 $('cqLcd').onclick=()=>{const c=cqN();if(!c.g){cqGuardarN();return}cqPedir('Nombre del croquis',c.n,s=>{if(s)c.n=cqLibre(s,c)})};
 /* ---------- guardar o compartir en un formato ---------- */
 const FMT={croquis:['De esta app (.croquis)','Se vuelve a abrir y se sigue editando. Lleva las fotos.'],dxf:['DXF para AutoCAD','En metros, con las cotas como objetos de cota.'],png:['Imagen PNG','Con tu logo, para mandar o imprimir.']};
-function cqFormato(){$('cqFm').hidden=false;$('cqFl').innerHTML=Object.entries(FMT).map(([k,[a,b]])=>`<button data-k="${k}" aria-pressed="${k===cqFmt}">${a}<small>${b}</small></button>`).join('')}
+function cqFormato(){$('cqFm').hidden=false;$('cqGp').hidden=!pcCfg;$('cqFl').innerHTML=Object.entries(FMT).map(([k,[a,b]])=>`<button data-k="${k}" aria-pressed="${k===cqFmt}">${a}<small>${b}</small></button>`).join('')}
 $('cqFl').onclick=e=>{const b=e.target.closest('button');if(!b)return;cqFmt=b.dataset.k;cfg.set('croquisFmt',cqFmt);cqFormato()};$('cqFx').onclick=()=>$('cqFm').hidden=true;
-$('cqEx').onclick=()=>{cqMenu(false);cqFormato()};$('cqCom').onclick=()=>cqExportar('compartir');$('cqGua').onclick=()=>cqExportar('guardar');
+$('cqEx').onclick=()=>{cqMenu(false);cqFormato()};$('cqCom').onclick=()=>cqExportar('compartir');$('cqGp').onclick=()=>cqExportar('pc');$('cqGua').onclick=()=>cqExportar('guardar');
 
 /* imagen blanca con la marca, para mandar o imprimir */
 function cqImagen(){const c=cqN(),b=cqCaja();if(!b)return null;const W=1600,cab=190,pie=70,m=150,bw=Math.max(b[2]-b[0],40),bh=Math.max(b[3]-b[1],40);
@@ -318,6 +318,7 @@ async function cqExportar(modo){$('cqFm').hidden=true;const c=cqN();if(!c.els.le
     else if(cqFmt==='dxf'){const t=CroquisDXF.armar(c,cqVal,cqFmt2);if(!t){cqMsg('NO HAY NADA DIBUJADO PARA EL DXF');return}b=CroquisDXF.bytes(t);mime='application/dxf';const f=c.els.filter(e=>e.t==='poli'&&!e.diag);av=c.els.some(e=>e.t==='foto')?'EL DXF VA SIN LAS FOTOS':f.some(e=>!e.esc)?'HAY FIGURAS SIN CONFIRMAR: VAN A OJO':''}
     else b=await cqPropio()}catch{cqMsg('NO SE PUDO ARMAR EL ARCHIVO');return}
   const n=cqNomArch(c)+'.'+cqFmt;if(av)cqMsg(av);
+  if(modo==='pc'){let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));pcElegir({t:'Guardar '+n,tipo:'carpeta',ok:'Guardar acá',r:cfg.get('pcRuta',''),vuelve:'cq'},async r=>{cqMsg('GUARDANDO EN LA PC…');try{await pcGuardar(r,n,btoa(s));cqMsg('GUARDADO EN LA PC')}catch(e){cqMsg(e.cod===409?'YA HAY UNO CON ESE NOMBRE EN ESA CARPETA':'NO SE PUDO GUARDAR EN LA PC')}});return}
   try{if(window.Android&&Android.shareB64){let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));const b64=btoa(s);modo==='guardar'?Android.saveB64(n,mime,b64):Android.shareB64(n,mime,b64);return}}catch{cqMsg('NO SE PUDO EXPORTAR');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:mime}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 

@@ -41,6 +41,7 @@ app/src/main/
         ├── trazos.js       anotador: reconocimiento de trazos y cuentas (sin pantalla, se puede probar con node)
         ├── croquisdxf.js   anotador: croquis → DXF (AC1015, cotas DIMENSION; se puede probar con node)
         ├── croquis.js      anotador: pantalla, cotas, gestos, croquis guardados, imagen
+        ├── pc.js           PC vinculada: explorador, abrir y guardar
         ├── fotogrametria.js  proyectos de vuelo: ficha técnica, WKT del sistema y pedido para Claude
         ├── inicio.js       pantalla de inicio y botón Atrás
         └── main.js         arranque
@@ -66,6 +67,8 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 | `shareB64 / saveB64(nombre, tipo, base64)` | compartir o guardar una imagen (croquis) |
 | `prepararLetra / leerLetra(trazos, antes, id)` | escritura a mano (Letra.java, ML Kit) → `window.__letra(id, estado, candidatos)` |
 | `ultimoNombre / ultimoDatos` | último plano abierto |
+| `pc(host, clave, método, pedido, base64, id)` | pedido a Puente PC (solo `*.ts.net`) → `window.__http` |
+| `pcTraer(host, clave, pedidos)` | trae archivos de la PC y los abre como si fueran del celular |
 | `askClaude(texto)` | abrir la app de Claude con un pedido escrito |
 | `pickAttachments / sendToClaude(texto)` | adjuntar fotos/PDF y mandar la devolución a la app de Claude |
 | `httpPost(url, encabezados, cuerpo, id)` | POST solo a `api.notion.com` → `window.__http` |
@@ -86,3 +89,9 @@ chequea la sintaxis de los JS, arma el APK, lo publica en *Releases* y en la ram
 `parse()` devuelve el espacio modelo con `layouts`: un objeto por cada `*Paper_Space` con sus entidades de papel, ventanas gráficas
 (`vps`: centro y tamaño en el papel, centro y alto de la vista, objetivo, giro, capas congeladas) y límites de la hoja.
 `D` apunta al espacio que se está mirando; en un layout `D.paper` es verdadero y `D.model` es el modelo.
+
+## Puente PC (`puente/`)
+
+Programa para Windows, en Go y sin dependencias. Escucha en `127.0.0.1:8765` (lo publica `tailscale serve`) y muestra su panel en `127.0.0.1:8766`, que no se publica.
+Pedidos: `GET /estado`, `GET /lista?ruta=`, `GET /archivo?ruta=`, `PUT /archivo?ruta=` (solo archivos nuevos), con `Authorization: Bearer <clave>`.
+Compilar: `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o PuentePC.exe .`

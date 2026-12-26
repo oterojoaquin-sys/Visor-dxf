@@ -20,7 +20,7 @@ jobs:
         with: { name: HerramientasAgrimensura-apk, path: HerramientasAgrimensura.apk }
       - name: Publicar en Releases
         env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
-        run: gh release create "v3.${{ github.run_number }}" HerramientasAgrimensura.apk --title "Herramientas de agrimensura 3.0 (compilación ${{ github.run_number }})" --notes "Herramientas de agrimensura · Joaquín M. Otero, Ingeniero Agrimensor. Tocá HerramientasAgrimensura.apk para descargarlo e instalarlo."
+        run: gh release create "v3.${{ github.run_number }}" HerramientasAgrimensura.apk --title "Herramientas de agrimensura 3.1 (compilación ${{ github.run_number }})" --notes "Herramientas de agrimensura · Joaquín M. Otero, Ingeniero Agrimensor. Tocá HerramientasAgrimensura.apk para descargarlo e instalarlo."
       - name: Guardar APK en la rama apk
         run: |
           mkdir out && cp HerramientasAgrimensura.apk out/ && cd out && git init -q && git checkout -q -b apk

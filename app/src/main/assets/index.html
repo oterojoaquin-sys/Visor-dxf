@@ -126,6 +126,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <button data-ir="visor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 15l6-6 5 5 7-8"/><path d="M9 9v12M14 14v7"/></svg><span>Visor DXF<small>Planos, RTK y replanteo</small></span></button>
     <button data-ir="trab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0"/></svg><span>Base de datos Notion<small>Gestión de trámites</small></span></button>
     <button data-ir="fg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M12 9v6M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></svg><span>Fotogrametría<small>Procesar vuelos en la PC</small></span></button>
+    <button data-ir="pc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM9 20h6M12 16v4M8 10l3 3 5-5"/></svg><span>PC<small id="iPc">Sin vincular</small></span></button>
     <button data-ir="wa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H11l-5 4v-4H3zM7 9h10M7 12.5h6"/></svg><span>WhatsApp laboral<small>Abrir los mensajes</small></span></button>
     <button data-ir="fac"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-2.5-2-2.5 2-2-2-2 2-2.500-2L5 21zM8.500 8h7M8.500 12h7M8.500 16h4"/></svg><span>Facturador ARCA<small>Monotributo</small></span></button>
     <button data-ir="pend" class="pend" data-n="Agenda"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 14h3M8 17h6"/></svg><span>Agenda<small>En preparación</small></span></button>
@@ -167,13 +168,33 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <h2>Opciones</h2>
     <div class="par"><button id="cqAutoB">Pedir cotas al dibujar</button><button id="cqSolB">Pantalla para el sol</button></div>
   </div></div>
-  <div class="cuadro" id="cqFm" hidden><div><div class="par"><h2 style="flex:1">Formato</h2><button id="cqFx" style="flex:none;min-height:40px">Volver</button></div><div id="cqFl" class="fmts"></div><div class="par"><button id="cqCom">Compartir</button><button id="cqGua" class="ok">Guardar en el celular</button></div></div></div>
+  <div class="cuadro" id="cqFm" hidden><div><div class="par"><h2 style="flex:1">Formato</h2><button id="cqFx" style="flex:none;min-height:40px">Volver</button></div><div id="cqFl" class="fmts"></div><div class="par"><button id="cqCom">Compartir</button><button id="cqGua" class="ok">Guardar en el celular</button></div><button id="cqGp" hidden>Guardar en la PC</button></div></div>
   <div class="cuadro" id="cqFo" hidden><div><h2>Agregar una foto</h2><button id="cqFoC" class="ok">Sacar una foto</button><button id="cqFoG">Elegir de la galería</button><button id="cqFoX">Cancelar</button></div></div>
   <input id="cqFi1" type="file" accept="image/*" capture="environment" hidden><input id="cqFi2" type="file" accept="image/*" hidden>
   <div class="cuadro arriba" id="cqPed" hidden><div><label id="cqPt" for="cqPi"></label><input id="cqPi" autocomplete="off" placeholder="Tocá acá para usar el teclado">
     <div id="cqPc"></div><canvas id="cqPz" aria-label="Recuadro para escribir a mano"></canvas><p id="cqPs" aria-live="polite"></p>
     <div class="par"><button id="cqPb">Borrar palabra</button><button id="cqPm">Dejar a mano</button></div>
     <div class="par"><button id="cqPno">Cancelar</button><button id="cqPok" class="ok">OK</button></div></div></div>
+</section>
+
+<section class="retro" id="pc" hidden>
+  <div class="cab"><button id="pcAt" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd"><b id="pcTi">PC</b><span id="pcSu"></span></div></div>
+  <div id="pcV" class="col" hidden>
+    <p>Se vincula una sola vez. Después la PC aparece sola, siempre que esté prendida.</p>
+    <p><b>En la PC:</b> instalá Tailscale, entrá con tu cuenta y abrí Puente PC. Tocá Vincular y activá el arranque con Windows.</p>
+    <p><b>En este celular:</b> instalá Tailscale y entrá con la misma cuenta.</p>
+    <button id="pcTs">Abrir Tailscale</button>
+    <label for="pcH">Dirección que muestra Puente PC</label><input id="pcH" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="oficina.tail1234.ts.net">
+    <label for="pcK">Clave</label><input id="pcK" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN">
+    <p id="pcVa" aria-live="polite" style="color:var(--coral)"></p><button id="pcVi" class="ok">Vincular</button>
+  </div>
+  <div id="pcE" class="col" hidden>
+    <div id="pcCa"></div><input id="pcB" type="search" placeholder="Buscar en esta carpeta" aria-label="Buscar en esta carpeta">
+    <p id="pcAv" aria-live="polite" style="color:var(--coral)"></p>
+    <div id="pcLi" class="col"></div>
+    <div id="pcEl" hidden><div class="par"><button id="pcNo">Cancelar</button><button id="pcOkB" class="ok">Elegir esta carpeta</button></div></div>
+    <div id="pcPie" class="par"><button id="pcPa">Ver la pantalla</button><button id="pcDe" class="peligro">Desvincular</button></div>
+  </div>
 </section>
 
 <section class="retro" id="fg" hidden>
@@ -346,6 +367,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 <script src="js/trazos.js"></script>
 <script src="js/croquisdxf.js"></script>
 <script src="js/croquis.js"></script>
+<script src="js/pc.js"></script>
 <script src="js/fotogrametria.js"></script>
 <script src="js/inicio.js"></script>
 <script src="js/main.js"></script>
