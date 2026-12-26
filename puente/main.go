@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version     = "1.0"
+	version     = "1.1"
 	dirApp      = "127.0.0.1:8765" // lo que publica Tailscale
 	dirPanel    = "127.0.0.1:8766" // panel: solo desde esta PC, no se publica
 	maxSubida   = 64 << 20
@@ -51,7 +51,7 @@ var (
 
 // tipos de archivo que se pueden ver y abrir, y los que se pueden guardar
 var leibles = conj(".dxf .dwg .zip .jpg .jpeg .png .webp .jgw .pgw .wld .tfw .csv .txt .pdf .croquis .kml .prj .obs .rnx .nav .las .laz .tif .tiff")
-var guardables = conj(".dxf .png .croquis .csv .kml .txt")
+var guardables = conj(".dxf .png .croquis .csv .kml .txt .pdf")
 
 // carpetas que nunca se muestran
 var vedadas = conj("windows|program files|program files (x86)|programdata|appdata|recovery|perflogs|msocache|config.msi|system volume information|node_modules", "|")

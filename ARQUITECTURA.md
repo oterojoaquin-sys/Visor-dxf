@@ -41,6 +41,8 @@ app/src/main/
         ├── trazos.js       anotador: reconocimiento de trazos y cuentas (sin pantalla, se puede probar con node)
         ├── croquisdxf.js   anotador: croquis → DXF (AC1015, cotas DIMENSION; se puede probar con node)
         ├── croquis.js      anotador: pantalla, cotas, gestos, croquis guardados, imagen
+        ├── pdf.js          visor de PDF y armado de archivos PDF
+        ├── escaner.js      escáner: hojas A4 y plano con varias fotos
         ├── pc.js           PC vinculada: explorador, abrir y guardar
         ├── fotogrametria.js  proyectos de vuelo: ficha técnica, WKT del sistema y pedido para Claude
         ├── inicio.js       pantalla de inicio y botón Atrás
@@ -69,6 +71,8 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 | `ultimoNombre / ultimoDatos` | último plano abierto |
 | `pc(host, clave, método, pedido, base64, id)` | pedido a Puente PC (solo `*.ts.net`) → `window.__http` |
 | `pcTraer(host, clave, pedidos)` | trae archivos de la PC y los abre como si fueran del celular |
+| `pdfInfo()`, `pdfDibujar(hoja, x, y, ancho, alto, px, px, id)` | visor de PDF: medidas y dibujo por zonas → `window.__pdfImg` |
+| `escanearHojas()`, `hoja(i)` | escáner de Google → `window.__hojas(cantidad)` |
 | `askClaude(texto)` | abrir la app de Claude con un pedido escrito |
 | `pickAttachments / sendToClaude(texto)` | adjuntar fotos/PDF y mandar la devolución a la app de Claude |
 | `httpPost(url, encabezados, cuerpo, id)` | POST solo a `api.notion.com` → `window.__http` |
@@ -95,3 +99,7 @@ chequea la sintaxis de los JS, arma el APK, lo publica en *Releases* y en la ram
 Programa para Windows, en Go y sin dependencias. Escucha en `127.0.0.1:8765` (lo publica `tailscale serve`) y muestra su panel en `127.0.0.1:8766`, que no se publica.
 Pedidos: `GET /estado`, `GET /lista?ruta=`, `GET /archivo?ruta=`, `PUT /archivo?ruta=` (solo archivos nuevos), con `Authorization: Bearer <clave>`.
 Compilar: `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o PuentePC.exe .`
+
+## Plano con varias fotos (`lib/planofotos.js`)
+
+Corre en un Worker con OpenCV (`lib/opencv.js` 5.0, licencia Apache 2.0). Pasos: detalles ORB a tres tamaños → homografías entre pares, comprobadas comparando la tinta de las dos fotos → ajuste conjunto por mínimos cuadrados con la deformación de la lente → perspectiva de frente a partir de la geometría de la cámara → dibujo directo desde cada foto original.

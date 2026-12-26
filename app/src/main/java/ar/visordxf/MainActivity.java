@@ -1,5 +1,12 @@
 package ar.visordxf;
 
+import android.graphics.Bitmap;
+import android.graphics.Matrix;
+import android.graphics.pdf.PdfRenderer;
+import android.os.ParcelFileDescriptor;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
@@ -499,13 +506,13 @@ public class MainActivity extends Activity {
                 if (chooser != null) chooser.onReceiveValue(null);
                 chooser = cb;
                 String[] tipos = p.getAcceptTypes();
-                if (tipos != null && tipos.length > 0 && tipos[0] != null && tipos[0].startsWith("image/")) return pedirFoto(p.isCaptureEnabled());
+                if (tipos != null && tipos.length > 0 && tipos[0] != null && tipos[0].startsWith("image/")) return pedirFoto(p.isCaptureEnabled(), p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
                 i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Elegí el plano (y su foto) o un ZIP con los dos"), PICK);
+                    startActivityForResult(Intent.createChooser(i, "Elegí un plano (y su foto), un ZIP o un PDF"), PICK);
                 } catch (Exception e) {
                     chooser = null;
                     return false;
@@ -525,7 +532,7 @@ public class MainActivity extends Activity {
     }
 
     /** Foto para un croquis: con la cámara o de la galería. A diferencia de los planos, la lee la página. */
-    private boolean pedirFoto(boolean camara) {
+    private boolean pedirFoto(boolean camara, boolean varias) {
         Intent i;
         fotoCam = null;
         if (camara) {
@@ -540,6 +547,7 @@ public class MainActivity extends Activity {
             i = new Intent(Intent.ACTION_GET_CONTENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("image/*");
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, varias);
         }
         try { startActivityForResult(i, FOTO); return true; }
         catch (Exception e) { chooser = null; exportado(false, "No se pudo abrir " + (camara ? "la cámara." : "la galería.")); return false; }
@@ -566,6 +574,7 @@ public class MainActivity extends Activity {
     /* ======================= recibir planos, fotos y ZIP ======================= */
     /** Lo que trae una tanda de archivos: a lo sumo un plano, más fotos y archivos de ubicación. */
     private static class Tanda {
+        String pdf;
         byte[] plano;
         String nombre;
         int fotos = 0;
@@ -586,6 +595,7 @@ public class MainActivity extends Activity {
                     else {
                         if (a == 0xFF && b == 0xD8 && !Fotos.esFoto(n)) n += ".jpg";
                         else if (a == 0x89 && b == 'P' && c == 'N' && !Fotos.esFoto(n)) n += ".png";
+                        else if (a == '%' && b == 'P' && c == 'D' && d == 'F' && !n.toLowerCase(Locale.ROOT).endsWith(".pdf")) n += ".pdf";
                         clasificar(n, in, t);
                     }
                 } catch (Exception | OutOfMemoryError e) { t.errores.add("No se pudo abrir " + n + "."); }
@@ -601,7 +611,8 @@ public class MainActivity extends Activity {
                 if (!t.nombre.toLowerCase(Locale.ROOT).endsWith(".croquis")) recordar(t.nombre, t.plano);
                 pendingName = t.nombre;
                 pendingData = Base64.encodeToString(t.plano, Base64.NO_WRAP);
-            } else if (t.fotos == 0 && t.errores.isEmpty()) t.errores.add("No se encontró un plano DXF o DWG ni una foto.");
+            } else if (t.pdf == null && t.fotos == 0 && t.errores.isEmpty()) t.errores.add("No se encontró un plano DXF o DWG, un PDF ni una foto.");
+            if (t.pdf != null && t.plano == null) pdfPendiente = true;
             runOnUiThread(this::notifyPage);
             if (t.fotos > 0) js("window.__fotos&&window.__fotos(" + t.fotos + "," + (t.plano != null) + ")");
             if (!t.errores.isEmpty()) js("window.__recibirErr&&window.__recibirErr(" + JSONObject.quote(t.errores.get(0)) + ")");
@@ -699,6 +710,12 @@ public class MainActivity extends Activity {
             try { fotos.agregar(nombre, in); t.fotos++; } catch (IOException e) { t.errores.add(e.getMessage()); }
             return;
         }
+        if (l.endsWith(".pdf")) {
+            try (OutputStream o = new FileOutputStream(archivoPdf())) { Fotos.copiar(in, o); }
+            getSharedPreferences("app", MODE_PRIVATE).edit().putString("pdf", nombre).apply();
+            t.pdf = nombre;
+            return;
+        }
         if (l.endsWith(".tif") || l.endsWith(".tiff")) { t.errores.add("Android no lee fotos TIFF: guardala como JPG."); return; }
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         Fotos.copiar(in, o);
@@ -708,8 +725,93 @@ public class MainActivity extends Activity {
         t.nombre = nombre;
     }
 
+    /* ======================= PDF: lo dibuja Android, por zonas ======================= */
+    private volatile boolean pdfPendiente = false;
+    private final java.util.concurrent.ExecutorService pdfHilo = java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    private File archivoPdf() { return new File(getFilesDir(), "actual.pdf"); }
+    private String nombrePdf() { return getSharedPreferences("app", MODE_PRIVATE).getString("pdf", "Documento.pdf"); }
+
+    /** Nombre y medidas de las hojas (en puntos): {n, p:[[ancho, alto]…]} o {e: motivo}. */
+    private String infoPdf() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("n", nombrePdf());
+            try (ParcelFileDescriptor d = ParcelFileDescriptor.open(archivoPdf(), ParcelFileDescriptor.MODE_READ_ONLY); PdfRenderer r = new PdfRenderer(d)) {
+                JSONArray a = new JSONArray();
+                for (int k = 0; k < r.getPageCount(); k++) try (PdfRenderer.Page p = r.openPage(k)) { a.put(new JSONArray().put(p.getWidth()).put(p.getHeight())); }
+                o.put("p", a);
+            } catch (SecurityException e) { o.put("e", "Ese PDF tiene clave y no se puede abrir acá."); }
+            catch (Exception e) { o.put("e", "No se pudo abrir el PDF: puede estar dañado."); }
+        } catch (org.json.JSONException ignored) { }
+        return o.toString();
+    }
+
+    private void dibujarPdf(int hoja, float x, float y, float w, float h, int pw, int ph, int id) {
+        pdfHilo.execute(() -> {
+            String b64 = "";
+            try (ParcelFileDescriptor d = ParcelFileDescriptor.open(archivoPdf(), ParcelFileDescriptor.MODE_READ_ONLY); PdfRenderer r = new PdfRenderer(d); PdfRenderer.Page p = r.openPage(hoja)) {
+                Bitmap bm = Bitmap.createBitmap(Math.max(1, Math.min(4096, pw)), Math.max(1, Math.min(4096, ph)), Bitmap.Config.ARGB_8888);
+                bm.eraseColor(0xFFFFFFFF);
+                Matrix m = new Matrix();
+                m.setTranslate(-x, -y);
+                m.postScale(bm.getWidth() / w, bm.getHeight() / h);
+                p.render(bm, null, m, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                bm.compress(Bitmap.CompressFormat.JPEG, 90, o);
+                bm.recycle();
+                b64 = Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception | OutOfMemoryError ignored) { }
+            js("window.__pdfImg&&window.__pdfImg(" + id + ",'" + b64 + "')");
+        });
+    }
+
+    private static byte[] leerArchivo(File f) throws IOException {
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            Fotos.copiar(in, o);
+            return o.toByteArray();
+        }
+    }
+
+    /* ======================= escáner de hojas (servicios de Google) ======================= */
+    private static final int HOJAS = 77;
+    private final ArrayList<File> hojas = new ArrayList<>();
+
+    private void escanearHojas() {
+        GmsDocumentScannerOptions op = new GmsDocumentScannerOptions.Builder()
+                .setGalleryImportAllowed(true)
+                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+                .build();
+        GmsDocumentScanning.getClient(op).getStartScanIntent(this)
+                .addOnSuccessListener(s -> {
+                    try { startIntentSenderForResult(s, HOJAS, null, 0, 0, 0); } catch (Exception e) { js("window.__hojas&&window.__hojas(-1)"); }
+                })
+                .addOnFailureListener(e -> js("window.__hojas&&window.__hojas(-1)"));
+    }
+
+    private void recibirHojas(int res, Intent data) {
+        GmsDocumentScanningResult r = res == RESULT_OK && data != null ? GmsDocumentScanningResult.fromActivityResultIntent(data) : null;
+        if (r == null || r.getPages() == null) { js("window.__hojas&&window.__hojas(0)"); return; }
+        ArrayList<Uri> us = new ArrayList<>();
+        for (GmsDocumentScanningResult.Page p : r.getPages()) us.add(p.getImageUri());
+        new Thread(() -> {
+            synchronized (hojas) {
+                hojas.clear();
+                for (Uri u : us) {
+                    File f = new File(getCacheDir(), "hoja-" + hojas.size() + ".jpg");
+                    try (InputStream in = getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(f)) { Fotos.copiar(in, o); hojas.add(f); }
+                    catch (Exception ignored) { }
+                }
+            }
+            js("window.__hojas&&window.__hojas(" + hojas.size() + ")");
+        }).start();
+    }
+
     private void notifyPage() {
         if (pageReady && pendingData != null) web.evaluateJavascript("window.__check&&window.__check()", null);
+        if (pageReady && pdfPendiente) web.evaluateJavascript("window.__pdfCheck&&window.__pdfCheck()", null);
     }
 
     private String displayName(Uri u) {
@@ -736,9 +838,17 @@ public class MainActivity extends Activity {
             } catch (Exception e) { exportado(false, "No se pudo guardar el archivo."); }
             return;
         }
+        if (req == HOJAS) { recibirHojas(res, data); return; }
         if (req == ADJUNTAR) { if (res == RESULT_OK && data != null) copiarAdjuntos(data); return; }
         if (req == FOTO) {
             if (chooser == null) return;
+            if (res == RESULT_OK && fotoCam == null && data != null && data.getClipData() != null) {
+                Uri[] us = new Uri[data.getClipData().getItemCount()];
+                for (int k = 0; k < us.length; k++) us[k] = data.getClipData().getItemAt(k).getUri();
+                chooser.onReceiveValue(us);
+                chooser = null;
+                return;
+            }
             Uri u = res != RESULT_OK ? null : fotoCam != null ? fotoCam : data == null ? null : data.getData();
             chooser.onReceiveValue(u == null ? null : new Uri[]{u});
             chooser = null;
@@ -832,6 +942,26 @@ public class MainActivity extends Activity {
         /** Abre la app de Claude con un pedido escrito (sin adjuntos). */
         @JavascriptInterface public void askClaude(String t) { runOnUiThread(() -> pedirAClaude(t)); }
         @JavascriptInterface public void openFile(String n, String m, String t) { runOnUiThread(() -> abrirArchivo(n, m, t)); }
+        /** Visor de PDF */
+        @JavascriptInterface public boolean pdfPendiente() { boolean p = pdfPendiente; pdfPendiente = false; return p; }
+        @JavascriptInterface public boolean pdfHay() { return archivoPdf().exists(); }
+        @JavascriptInterface public String pdfInfo() { return infoPdf(); }
+        @JavascriptInterface public void pdfDibujar(int hoja, float x, float y, float w, float h, int pw, int ph, int id) { dibujarPdf(hoja, x, y, w, h, pw, ph, id); }
+        @JavascriptInterface public void pdfPoner(String n, String b) {
+            try (OutputStream o = new FileOutputStream(archivoPdf())) { o.write(Base64.decode(b, Base64.DEFAULT)); } catch (IOException ignored) { }
+            getSharedPreferences("app", MODE_PRIVATE).edit().putString("pdf", n).apply();
+        }
+        @JavascriptInterface public void pdfCompartir() {
+            try { byte[] d = leerArchivo(archivoPdf()); runOnUiThread(() -> compartir(nombrePdf(), "application/pdf", d)); } catch (IOException | OutOfMemoryError e) { exportado(false, "No se pudo compartir el PDF."); }
+        }
+        @JavascriptInterface public void pdfGuardar() {
+            try { byte[] d = leerArchivo(archivoPdf()); runOnUiThread(() -> guardar(nombrePdf(), "application/pdf", d)); } catch (IOException | OutOfMemoryError e) { exportado(false, "No se pudo guardar el PDF."); }
+        }
+        /** Escáner de hojas: avisa en window.__hojas(cantidad), -1 si no está disponible. Cada hoja se pide con hoja(i), en base64. */
+        @JavascriptInterface public void escanearHojas() { runOnUiThread(() -> { try { MainActivity.this.escanearHojas(); } catch (Exception e) { js("window.__hojas&&window.__hojas(-1)"); } }); }
+        @JavascriptInterface public String hoja(int i) {
+            synchronized (hojas) { try { return Base64.encodeToString(leerArchivo(hojas.get(i)), Base64.NO_WRAP); } catch (Exception | OutOfMemoryError e) { return ""; } }
+        }
         /** PC vinculada */
         @JavascriptInterface public void pc(String host, String clave, String metodo, String pedido, String cuerpo64, String id) { pcPedir(host, clave, metodo, pedido, cuerpo64, id); }
         @JavascriptInterface public void pcTraer(String host, String clave, String pedidos) { MainActivity.this.pcTraer(host, clave, pedidos); }

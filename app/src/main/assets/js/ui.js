@@ -22,7 +22,7 @@ function load(txt,name){try{D=parse(txt);mpts=[];mark=null;sel=null;selV=null;se
   catch(err){msg('No se pudo leer el archivo: '+err.message)}}
 $('bOpen').onclick=()=>$('file').click();
 /* en la app los archivos los lee Android (recibir, en MainActivity); esto es para usar el visor en un navegador */
-$('file').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;e.target.value='';msg('Leyendo…');
+$('file').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;e.target.value='';if(fs.every(f=>/\.pdf$/i.test(f.name))){irA('pdf');$('pdAv').textContent='El visor de PDF anda en la app instalada.';return}msg('Leyendo…');
   const im=fs.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name)),pl=fs.find(f=>!im.includes(f));let n=0;
   for(const f of im)try{await fotoNavegador(f);n++}catch{window.__recibirErr('No se pudo leer la foto '+f.name)}
   if(pl){const b=await pl.arrayBuffer();if(!/\.croquis$/i.test(pl.name))bd.put('ultimo',{n:pl.name,b}).catch(()=>{});openBuf(b,pl.name)}else if(n)window.__fotos(n,false)};

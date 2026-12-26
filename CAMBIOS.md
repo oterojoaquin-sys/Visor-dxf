@@ -1,5 +1,10 @@
 # Cambios
 
+## 3.2
+- Visor PDF: hojas a cualquier tamaño, zoom nítido, compartir y guardar. Abre desde "Abrir con", desde WhatsApp o Drive y desde la PC.
+- Escáner: **Hoja A4** (una o varias hojas, con el escáner de Google) o **Plano grande** (une varias fotos, endereza la hoja y genera un PDF en tamaño real).
+- Puente PC 1.1: acepta guardar PDF.
+
 ## 3.1
 - PC: explora los discos de la PC desde el celular mientras esté prendida, abre planos y fotos en el visor y guarda croquis allá. Usa Puente PC (carpeta `puente/`) por la red privada de Tailscale. No borra, no reemplaza y no ejecuta nada.
 - Fotogrametría: las carpetas de origen y destino, los fijos y los crudos de la base se eligen explorando la PC.

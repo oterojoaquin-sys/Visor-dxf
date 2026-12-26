@@ -101,7 +101,7 @@ window.__fotos=(n,conPlano)=>{irA('visor');leerFotos();msg('');const antes=fotos
   if(aviso)toast(aviso,5000);else if(!conPlano){if(m)toast('Foto ubicada con su archivo de coordenadas.');
     else if(!fotosPlano().some(i=>fotoDe(i)))toast('Esa foto no trae ubicación: abrila junto con el DXF que la tiene insertada o con su archivo .jgw.',6000)}};
 const ultimaFoto=()=>[...fotos.values()].pop();
-window.__recibirErr=t=>{irA('visor');msg('');toast(t,5000)};
+window.__recibirErr=t=>{if(pantalla==='pdf'){$('pdAv').textContent=t;return}irA('visor');msg('');toast(t,5000)};
 /* navegador de escritorio: la foto se usa entera */
 async function fotoNavegador(file){const img=new Image();img.src=URL.createObjectURL(file);await img.decode();fotos.set(claveF(file.name),{id:'',n:file.name,w:img.naturalWidth,h:img.naturalHeight,max:0,img})}
 function iniciarFotos(){$('fotoOp').value=fotoOp;$('fotoOp').oninput=e=>{fotoOp=+e.target.value;cfg.set('fotoOp',fotoOp);req()};

@@ -27,7 +27,7 @@ let pcVez=0;
 async function pcIr(r){const v=++pcVez;pcBus='';$('pcB').value='';$('pcAv').textContent='';if(!r){pcR='';pcL={carpetas:pcDiscos.slice(),archivos:[],raiz:true};if(pcOk===false)$('pcAv').textContent=pcErr;pcLista();return}
   $('pcLi').innerHTML='<p>Abriendo…</p>';try{const j=await pcPedir(pcQ('lista',r));if(v!==pcVez)return;pcR=j.ruta||r;pcL=j;cfg.set('pcRuta',pcR);pcLista()}
   catch(e){if(v!==pcVez)return;if(e.cod===404&&pcArriba(r)!==r){pcIr(pcArriba(r));return}$('pcLi').innerHTML='';$('pcAv').textContent=e.message;pcL=null;pcBotones()}}
-const PCABRE=/\.(dxf|dwg|zip|jpe?g|png|webp|croquis)$/i;
+const PCABRE=/\.(pdf|dxf|dwg|zip|jpe?g|png|webp|croquis)$/i;
 function pcLista(){if(!pcL)return;const q=pcBus.toLowerCase(),va=n=>!q||n.toLowerCase().includes(q),P=pcPide,ext=P&&P.ext;
   /* camino: cada tramo se puede tocar */
   const T=[];for(let r=pcR;r;r=pcArriba(r))T.unshift(r);$('pcCa').innerHTML=`<button data-r="">Discos</button>`+T.map(r=>`<button data-r="${esc(r)}">${esc(pcRaiz(r)?r.replace(/[\\/]$/,'')||r:r.split(/[\\/]/).filter(Boolean).pop())}</button>`).join('');$('pcCa').scrollLeft=9999;

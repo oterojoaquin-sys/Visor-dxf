@@ -124,6 +124,8 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
   <div class="teclas">
     <button data-ir="cq"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V8l7-4 9 4v12zM4 20l16-12M4 8l16 12"/></svg><span>Anotador<small>Croquis y cotas en terreno</small></span></button>
     <button data-ir="visor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 15l6-6 5 5 7-8"/><path d="M9 9v12M14 14v7"/></svg><span>Visor DXF<small>Planos, RTK y replanteo</small></span></button>
+    <button data-ir="es"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18M7 7h10M7 17h10"/></svg><span>Escáner<small>Hoja A4 o plano grande</small></span></button>
+    <button data-ir="pdf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM14 2v5h5M9 12h7M9 15h7M9 18h4"/></svg><span>Visor PDF<small>Ver y compartir</small></span></button>
     <button data-ir="trab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0"/></svg><span>Base de datos Notion<small>Gestión de trámites</small></span></button>
     <button data-ir="fg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M12 9v6M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></svg><span>Fotogrametría<small>Procesar vuelos en la PC</small></span></button>
     <button data-ir="pc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM9 20h6M12 16v4M8 10l3 3 5-5"/></svg><span>PC<small id="iPc">Sin vincular</small></span></button>
@@ -175,6 +177,48 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <div id="cqPc"></div><canvas id="cqPz" aria-label="Recuadro para escribir a mano"></canvas><p id="cqPs" aria-live="polite"></p>
     <div class="par"><button id="cqPb">Borrar palabra</button><button id="cqPm">Dejar a mano</button></div>
     <div class="par"><button id="cqPno">Cancelar</button><button id="cqPok" class="ok">OK</button></div></div></div>
+</section>
+
+<section class="retro" id="pdf" hidden>
+  <div class="cab"><button id="pdAt" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd"><b id="pdTi">Visor PDF</b><span id="pdSu"></span></div></div>
+  <p id="pdAv" aria-live="polite" class="av"></p>
+  <div id="pdNo" class="col"><p>Abrí un PDF del celular o del Drive. Los de la PC se abren desde el botón PC.</p><button id="pdAb" class="ok">Abrir un PDF</button></div>
+  <div id="pdMa"><canvas id="pdC" aria-label="Hoja del PDF"></canvas></div>
+  <div id="pdPg" class="par" hidden><button id="pdAn">‹ Anterior</button><button id="pdSi">Siguiente ›</button></div>
+  <div id="pdBa" class="par" hidden><button id="pdAb2">Abrir</button><button id="pdGu">Guardar</button><button id="pdCo">Compartir</button></div>
+</section>
+
+<section class="retro" id="es" hidden>
+  <div class="cab"><button id="esAt" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd"><b id="esTi">Escáner</b><span id="esSu"></span></div></div>
+  <p id="esAv" aria-live="polite" class="av"></p>
+  <div id="es_ini" class="col">
+    <button id="esA4" class="gr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20H6zM9 7h6M9 11h6M9 15h4"/></svg><span>Hoja A4<small>Una o varias hojas. Recorta y endereza solo.</small></span></button>
+    <button id="esPl" class="gr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM9 5v14M15.500 5v14M2 12h20"/></svg><span>Plano grande<small>Se reconstruye con varias fotos y sale a escala.</small></span></button>
+  </div>
+  <div id="es_a4" hidden></div>
+  <div id="es_pl" class="col" hidden>
+    <div id="esCo" class="col"><p><b>1.</b> Estirá el plano sobre algo más oscuro que el papel, con luz pareja.</p><p><b>2.</b> Sacá una foto del plano entero.</p><p><b>3.</b> Sacá otras de cerca, de a franjas. Cada una tiene que repetir un tercio de la anterior.</p><p>Es más rápido sacarlas todas con la cámara y después elegirlas juntas.</p></div>
+    <div id="esFo" class="fotos"></div>
+    <div class="par"><button id="esCa">Sacar foto</button><button id="esGa">Elegir fotos</button></div>
+    <button id="esUn" class="ok" disabled>Unir las fotos</button>
+    <input type="file" id="esI1" accept="image/*" capture="environment" hidden><input type="file" id="esI2" accept="image/*" multiple hidden>
+  </div>
+  <div id="es_esq" class="col" hidden>
+    <canvas id="esC" aria-label="Plano unido, con las cuatro esquinas para acomodar"></canvas>
+    <p>Arrastrá los puntos hasta las esquinas del papel.</p>
+    <h2>Medida de la hoja</h2><div id="esFor" class="ops"></div>
+    <div class="par"><div class="cp"><label for="esAn">Ancho (cm)</label><input id="esAn" inputmode="decimal" autocomplete="off"></div><div class="cp"><label for="esAl">Alto (cm)</label><input id="esAl" inputmode="decimal" autocomplete="off"></div></div>
+    <p id="esFn" aria-live="polite"></p>
+    <h2>Aspecto</h2><div id="esFi" class="ops"><button data-f="limpio">Papel blanco</button><button data-f="bn">Blanco y negro</button><button data-f="orig">Como la foto</button></div>
+    <button id="esGi">Girar 90°</button><button id="esMk" class="ok">Crear el PDF</button>
+  </div>
+  <div id="es_fin" class="col" hidden>
+    <div id="esHo" class="hojas"></div><p id="esTx"></p>
+    <div class="cp"><label for="esNo">Nombre</label><input id="esNo" autocomplete="off"></div>
+    <div class="par"><button id="esMa">Agregar hojas</button><button id="esVo">Corregir</button><button id="esVe">Ver el PDF</button></div>
+    <div class="par"><button id="esGu">Guardar</button><button id="esCm" class="ok">Compartir</button></div><button id="esPC" hidden>Guardar en la PC</button>
+  </div>
+  <div class="cuadro" id="esCar" style="position:fixed" hidden><div><p id="esCt" aria-live="polite"></p><div id="esBa"><i id="esCb"></i></div><p>Puede tardar un par de minutos. No cierres la app.</p></div></div>
 </section>
 
 <section class="retro" id="pc" hidden>
@@ -368,6 +412,8 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 <script src="js/croquisdxf.js"></script>
 <script src="js/croquis.js"></script>
 <script src="js/pc.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/escaner.js"></script>
 <script src="js/fotogrametria.js"></script>
 <script src="js/inicio.js"></script>
 <script src="js/main.js"></script>

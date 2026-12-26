@@ -50,6 +50,24 @@ La PC tiene que estar prendida, con tu sesión de Windows iniciada y sin suspend
 
 **Ver la pantalla** abre el Escritorio Remoto de Chrome, que se configura aparte en <https://remotedesktop.google.com/access>.
 
+### Escáner
+
+**Hoja A4:** abre la cámara, recorta y endereza sola cada hoja. Se pueden sumar varias en un PDF. La primera vez, Google baja el escáner y hace falta internet.
+
+**Plano grande:**
+
+1. Estirá el plano sobre algo más oscuro que el papel, con luz pareja y sin pliegues levantados.
+2. Sacá una foto del plano entero y otras de cerca, de a franjas, que repitan un tercio de la anterior. Lo más rápido es usar la cámara común y después **Elegir fotos** todas juntas (hasta 40).
+3. **Unir las fotos.** Si alguna no se pudo unir, avisa cuál.
+4. Acomodá los cuatro puntos en las esquinas del papel y poné la medida de la hoja. Si coincide con un formato conocido, la propone.
+5. **Crear el PDF:** sale en tamaño real. Muestra el error medio de la unión, en milímetros.
+
+El error de unión no incluye las ondas del papel ni cuánto se estiró. Antes de medir sobre el PDF, controlá una distancia conocida en cada dirección.
+
+### Visor PDF
+
+Pellizcá para acercar, tocá dos veces para acercar o volver a la hoja entera. **Compartir** y **Guardar** mandan el PDF original.
+
 ### WhatsApp laboral
 
 Abre WhatsApp Business. En **Base de datos Notion**, cada trabajo con teléfono tiene el botón **WhatsApp** para escribirle al cliente. Si el número laboral está en otro teléfono, instalá WhatsApp Business en este y vinculalo como dispositivo complementario: en el teléfono del trabajo, *Dispositivos vinculados → Vincular un dispositivo*, y escaneá el código. Abrí WhatsApp en ese teléfono al menos cada 14 días para que no se desvincule.
