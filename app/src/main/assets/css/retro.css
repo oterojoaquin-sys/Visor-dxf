@@ -86,3 +86,4 @@ header .tt em{font-style:normal;font-size:10.5px;letter-spacing:.2em;color:#19e6
 .ops{display:flex;flex-wrap:wrap;gap:6px}.ops button{min-height:44px;font-size:13px;padding:0 10px;flex:0 1 auto}
 .res{display:flex;flex-direction:column;gap:3px;padding:10px 12px;font-size:12.5px;line-height:1.45}.res b{font-size:14px}
 #fgLi .li button{padding-top:8px;padding-bottom:8px}#fgLi .li>button:first-child{line-height:1.35}
+#inicio .teclas button:last-child:nth-child(odd){grid-column:1/-1}#waM p{margin:0;font-size:14.5px;line-height:1.55;color:var(--tinta)}

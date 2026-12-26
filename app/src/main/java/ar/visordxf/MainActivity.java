@@ -397,6 +397,18 @@ public class MainActivity extends Activity {
         adjuntos.clear();
     }
 
+    private void abrirWhatsapp(String numero) {
+        String n = numero == null ? "" : numero.replaceAll("[^0-9]", "");
+        for (String p : new String[]{"com.whatsapp.w4b", "com.whatsapp"}) {
+            Intent i = n.isEmpty() ? getPackageManager().getLaunchIntentForPackage(p)
+                    : new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + n)).setPackage(p);
+            if (i == null) continue;
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { startActivity(i); return; } catch (Exception ignored) { }
+        }
+        js("window.__sinWhatsapp&&window.__sinWhatsapp()");
+    }
+
     /** Pedido de texto a la app de Claude (Fotogrametría); si no está instalada, abre el menú de compartir. */
     private void pedirAClaude(String texto) {
         Intent i = new Intent(Intent.ACTION_SEND);
@@ -738,6 +750,8 @@ public class MainActivity extends Activity {
         /** Imágenes (croquis): el contenido viene en base64. */
         @JavascriptInterface public void shareB64(String n, String m, String b) { byte[] d = Base64.decode(b, Base64.DEFAULT); runOnUiThread(() -> compartir(n, m, d)); }
         @JavascriptInterface public void saveB64(String n, String m, String b) { byte[] d = Base64.decode(b, Base64.DEFAULT); runOnUiThread(() -> guardar(n, m, d)); }
+        /** Abre WhatsApp Business (o el común si no está). Con número, va directo al chat de ese contacto. */
+        @JavascriptInterface public void whatsapp(String numero) { runOnUiThread(() -> abrirWhatsapp(numero)); }
         /** Abre la app de Claude con un pedido escrito (sin adjuntos). */
         @JavascriptInterface public void askClaude(String t) { runOnUiThread(() -> pedirAClaude(t)); }
         @JavascriptInterface public void openFile(String n, String m, String t) { runOnUiThread(() -> abrirArchivo(n, m, t)); }

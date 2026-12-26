@@ -35,6 +35,10 @@ Al abrir la app elegís: **Anotador**, **Visor DXF**, **Base de datos Notion**, 
 
 Lo que no confirmaste queda a ojo: ahí valen las cotas escritas.
 
+### WhatsApp laboral
+
+Abre WhatsApp Business. En **Base de datos Notion**, cada trabajo con teléfono tiene el botón **WhatsApp** para escribirle al cliente. Si el número laboral está en otro teléfono, instalá WhatsApp Business en este y vinculalo como dispositivo complementario: en el teléfono del trabajo, *Dispositivos vinculados → Vincular un dispositivo*, y escaneá el código. Abrí WhatsApp en ese teléfono al menos cada 14 días para que no se desvincule.
+
 ### Fotogrametría
 
 Cada vuelo es un **proyecto** con su ficha, que queda guardada en el celular.

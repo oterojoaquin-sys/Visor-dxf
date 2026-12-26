@@ -44,11 +44,12 @@ function detalleTrab(){const t=trabSel,d=$('tDet');if(!t){d.innerHTML='';return}
   const fila=(k,v)=>v?`<div><small>${k}</small><br>${esc(v)}</div>`:'';
   d.innerHTML=`<div class="tarjeta"><b style="font-size:17px">${esc(T.cli(t))}</b><div class="chips" style="margin:4px 0">${chip(T.est(t))}${chip(T.sic(t),'SIC: ')}${chip(T.tipo(t))}</div>
     <div class="lista">${fila('Partido-partida',T.pda(t))}${fila('Nº de trámite',T.nro(t))}${fila('Visado municipal',T.vis(t))}${fila('Esperando',T.esp(t))}${fila('Observaciones',T.obs(t))}${fila('Teléfono',T.tel(t))}</div>
-    <div class="bts">${T.pda(t)?'<button id="dArba">Ver parcela en ARBA</button>':''}${T.tel(t)?'<button id="dTel">Llamar</button>':''}<button id="dNotion">Abrir en Notion</button></div>
+    <div class="bts">${T.pda(t)?'<button id="dArba">Ver parcela en ARBA</button>':''}${T.tel(t)?'<button id="dTel">Llamar</button>':''}${numWa(T.tel(t))?'<button id="dWa">WhatsApp</button>':''}<button id="dNotion">Abrir en Notion</button></div>
     <div class="bts"><button id="dDev" class="prim">Cargar devolución</button></div><div class="bts"><button id="dCerrar" class="chico">Volver a la lista</button></div></div>`;
   const ab=u=>{try{if(window.Android&&Android.openUrl){Android.openUrl(u);return}}catch{}window.open(u)};
   if($('dArba'))$('dArba').onclick=()=>arbaPda(T.pda(t));
   if($('dTel'))$('dTel').onclick=()=>ab('tel:'+T.tel(t).replace(/[^0-9+]/g,''));
+  if($('dWa'))$('dWa').onclick=()=>abrirWa(numWa(T.tel(t)));
   $('dNotion').onclick=()=>ab(t.url);$('dDev').onclick=()=>formDevolucion(t);$('dCerrar').onclick=()=>{trabSel=null;d.innerHTML=''};
   d.scrollIntoView({block:'start'})}
 
