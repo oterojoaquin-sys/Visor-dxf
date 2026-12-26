@@ -9,6 +9,7 @@
 - Anotador, archivo: guardar con nombre, abrir, guardar como, y copia en archivo `.croquis`. Textos escritos a mano (imprenta o cursiva) que se pasan a letra dentro del celular. Fotos de la cámara o la galería.
 - Visor, más parecido a AutoCAD: rellenos y sombreados, tipos de línea con letras (alambrado, muros), letras por estilo (Arial, Times, Calibri, Verdana, condensadas y SHX), párrafos con ancho, subrayados, fracciones, textos comprimidos o inclinados, flechas y sólidos rellenos, tablas, polilíneas con ancho, puntos según PDMODE, orden de dibujo, capas congeladas por ventana, contorno de ventanas y hoja blanca en los layouts.
 - El visor arranca con el último plano abierto.
+- Facturador ARCA: acceso al facturador oficial para monotributistas.
 - WhatsApp laboral: botón en el inicio y en cada trabajo con teléfono.
 - Fotogrametría: proyectos con ficha técnica completa (archivos, sistema de coordenadas con WKT, base, vuelo, fijos y chequeo, procesamiento). Arma el pedido con un nombre especial y lo manda a Claude para ejecutarlo en la PC.
 - El botón Atrás de Android vuelve al inicio en lugar de cerrar la app.

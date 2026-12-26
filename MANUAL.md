@@ -39,6 +39,10 @@ Lo que no confirmaste queda a ojo: ahí valen las cotas escritas.
 
 Abre WhatsApp Business. En **Base de datos Notion**, cada trabajo con teléfono tiene el botón **WhatsApp** para escribirle al cliente. Si el número laboral está en otro teléfono, instalá WhatsApp Business en este y vinculalo como dispositivo complementario: en el teléfono del trabajo, *Dispositivos vinculados → Vincular un dispositivo*, y escaneá el código. Abrí WhatsApp en ese teléfono al menos cada 14 días para que no se desvincule.
 
+### Facturador ARCA
+
+Abre el facturador oficial para monotributistas (tiques C a consumidor final). Se entra con CUIT y clave fiscal: la app no los ve ni los guarda. Para otros comprobantes, usá Comprobantes en línea.
+
 ### Fotogrametría
 
 Cada vuelo es un **proyecto** con su ficha, que queda guardada en el celular.

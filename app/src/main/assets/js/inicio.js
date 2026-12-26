@@ -6,6 +6,7 @@ setInterval(()=>{if(pantalla==='inicio')reloj()},15000);
 $('inicio').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.ir;
   if(a==='trab'){irA('visor');cerrarHojas();abrirHoja('h-trab')}
   else if(a==='wa')abrirWa('');
+  else if(a==='fac'){const u='https://facturador.afip.gob.ar';try{if(window.Android&&Android.openUrl){Android.openUrl(u);return}}catch{}window.open(u)}
   else if(a==='pend'){$('iAv').textContent=b.dataset.n+': todavía en preparación';setTimeout(()=>$('iAv').textContent='Herramientas de agrimensura',2600)}
   else irA(a)};
 document.querySelectorAll('[data-inicio]').forEach(b=>b.onclick=()=>irA('inicio'));$('fgAt').onclick=()=>window.__atras();$('bIni').onclick=()=>{cerrarHojas();irA('inicio')};
