@@ -21,6 +21,7 @@ Al abrir la app elegís: **Anotador**, **Visor DXF**, **Base de datos Notion**, 
 - **Dibujar:** hacé la figura con el dedo, de un trazo. Se endereza y se cierra sola, aunque falte el último lado. También podés ir pared por pared: cada línea sigue a la anterior.
 - Mientras dibujás se ve cómo va a quedar la figura. El círculo del comienzo se llena cuando se va a cerrar.
 - **Rectángulo, Semicubierto y Línea:** arrastrá de esquina a esquina (o de punta a punta). Se apoyan solos en las paredes cercanas.
+- **Muro:** elegí la herramienta y pasá el dedo por encima del eje medianero; no hace falta ser preciso, los ejes se ven resaltados. De un solo trazo podés recorrer varios lados, y si pasás solo por una parte, el muro ocupa esa parte. Un toque sobre el lado pone el muro entero. Después elegís **Sobre el eje**, **Adentro** o **Afuera**, y en **Medida** cargás cuánto entra y cuánto sale del eje (por defecto 0,15 y 0,15).
 - **Mover sin menú:** dejá el dedo apretado medio segundo sobre una figura, una pared o una esquina y arrastrá. Las figuras se pegan entre sí al soltarlas, y lo que tienen adentro va con ellas.
 - **Semicubierto a mano:** hacé una cruz adentro de la figura, en uno o dos trazos.
 - **Cotas:** al terminar la figura aparece el teclado con el primer lado marcado. **OK** pasa al siguiente. Después, tocá cualquier línea para poner o cambiar su cota. Se pueden sumar tramos: `3,20 + 1,15`. Los lados sin medir muestran un `8,88` apagado.

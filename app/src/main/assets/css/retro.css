@@ -75,5 +75,5 @@ header .tt em{font-style:normal;font-size:10.5px;letter-spacing:.2em;color:#19e6
 #cqPz{position:static;width:100%;height:170px;touch-action:none;border:1.5px solid var(--tq3);border-radius:9px;display:block}
 .cuadro>div>*{flex-shrink:0}#cqPc{display:flex;gap:6px;overflow-x:auto;min-height:46px;scrollbar-width:none}#cqPc button{flex:none;min-height:42px;color:var(--tinta)}
 #cqPs{margin:0;min-height:1.3em;font-size:13px;color:var(--cel)}
-#cqF{display:flex;gap:6px}#cqF[hidden]{display:none}#cqF button{flex:1 1 auto;min-height:44px;font-size:12.5px;padding:0 5px;letter-spacing:-.02em}
+#cqF{display:flex;gap:6px}#cqF[hidden]{display:none}#cqF button{flex:1 1 auto;min-height:44px;font-size:12px;padding:0 4px;letter-spacing:-.02em}
 .fmts{display:grid;gap:8px}.fmts button{text-align:left;padding:9px 12px;font-size:16px;color:var(--tinta)}.fmts small{display:block;font-weight:500;font-size:12.5px;color:var(--cel);margin-top:2px}.fmts button[aria-pressed=true],.fmts button[aria-pressed=true] small{color:#00211f}

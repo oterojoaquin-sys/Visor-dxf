@@ -2,6 +2,7 @@
    Sin pantalla ni variables globales de la app: recibe puntos [x,y] y devuelve figuras.
    Elementos del croquis:
      {t:'poli', p:[[x,y]…], z:cerrado, c:[cota por lado o ''], semi:bool, n:nombre}
+     w:[{i:lado, a:desde, b:hasta (0…1), f:metros afuera del eje, d:metros adentro}] son los muros sobre los lados
      {t:'libre', p:[[x,y]…]}   {t:'txt', x, y, s} */
 const Trazos=(()=>{
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -133,10 +134,10 @@ function interpretar(tr,E,k){
     if(w){const e={t:'poli',p:q,z:true,c:q.map(()=>''),semi:false,n:''};E.push(e);return {que:'poli',e,lado:0}}}
   /* sigue una línea ya empezada */
   if(u0||u1){const u=u0||u1,e=u.e;if(!u0)q.reverse();
-    if(u.i===0){e.p.reverse();e.c.reverse()}const l0=e.c.length;e.p.push(...q.slice(1));for(let i=1;i<q.length;i++)e.c.push('');
+    if(u.i===0)invertir(e);const l0=e.c.length;e.p.push(...q.slice(1));for(let i=1;i<q.length;i++)e.c.push('');
     const m=e.p.length,g=dist(e.p[0],e.p[m-1]);
     if(m>3&&g<24*k){e.p.pop();e.z=true;return {que:'poli',e,lado:Math.min(l0,e.c.length-1)}}
-    const o=punta2(e);if(o){if(o.i!==0){o.e.p.reverse();o.e.c.reverse()}e.p.push(...o.e.p.slice(1));e.c.push(...o.e.c);E.splice(E.indexOf(o.e),1)}
+    const o=punta2(e);if(o){if(o.i!==0)invertir(o.e);if(o.e.w)e.w=[...(e.w||[]),...o.e.w.map(w=>({...w,i:w.i+e.c.length}))];e.p.push(...o.e.p.slice(1));e.c.push(...o.e.c);E.splice(E.indexOf(o.e),1)}
     return {que:'sigue',e,lado:l0}}
   function punta2(e){const v=e.p[e.p.length-1];for(const o of abiertas)if(o!==e&&E.includes(o))for(const i of [0,o.p.length-1])if(dist(o.p[i],v)<2*k)return {e:o,i};return null}
   const e={t:'poli',p:q,z:false,c:q.slice(1).map(()=>''),semi:false,n:''};E.push(e);return {que:'linea',e,lado:0}}
@@ -231,6 +232,28 @@ function escalar(e,C,num){const E=C.els,tol=1.5,otros=E.filter(o=>o!==e&&o.t==='
   if(e.z)for(const o of E){if(o.t==='txt'&&dentro([o.x,o.y],viejo))[o.x,o.y]=adentro([o.x,o.y]);else if(o.t==='libre'&&o.p.every(q=>dentro(q,viejo)))o.p=o.p.map(adentro)}
   e.p=nu;e.d=base;e.esc=true;e.r={s:+r.sup.toFixed(4),f:r.firme,k:+r.cierre.toFixed(4),g:+r.desv.toFixed(2)};return r}
 
+/* da vuelta una línea sin perder cotas ni muros */
+function invertir(e){const n=e.c.length;e.p.reverse();e.c.reverse();if(e.w)e.w=e.w.map(w=>({i:n-1-w.i,a:1-w.b,b:1-w.a,f:w.d,d:w.f}))}
+/* normal hacia afuera del lado ab (en líneas abiertas, siempre del mismo lado) */
+function afuera(e,a,b){const L=dist(a,b)||1,s=e.z&&areaS(e.p)<0?-1:1;return [(b[1]-a[1])/L*s,-(b[0]-a[0])/L*s]}
+/* contorno de cada muro. esc(metros) = unidades de dibujo. En las esquinas donde siguen dos muros, empalman a inglete */
+function muros(e,esc){const L=lados(e),n=L.length,W=(e.w||[]).filter(w=>w.i<n);
+  const cara=(i,m)=>{const [a,b]=L[i],o=afuera(e,a,b);return [[a[0]+o[0]*m,a[1]+o[1]*m],[b[0]+o[0]*m,b[1]+o[1]*m]]};
+  const vec=(w,fin)=>{const j=fin?w.i+1:w.i-1;if(!e.z&&(j<0||j>=n))return null;const k=(j+n)%n;return W.find(v=>v!==w&&v.i===k&&(fin?v.a<.001:v.b>.999))||null};
+  return W.map(w=>{const [a,b]=L[w.i],en=(m,t)=>{const c=cara(w.i,m);return [c[0][0]+(c[1][0]-c[0][0])*t,c[0][1]+(c[1][1]-c[0][1])*t]};
+    const punta=(m,mk,t,fin)=>{const v=(fin?w.b>.999:w.a<.001)&&vec(w,fin),q=en(m,t);if(!v)return q;const c=cara(w.i,m),d=cara(v.i,mk==='f'?esc(v.f):-esc(v.d)),x=corte(c[0],c[1],d[0],d[1]);return x&&dist(x.q,q)<4*(esc(v.f)+esc(v.d)+esc(w.f)+esc(w.d))?x.q:q};
+    const F=esc(w.f),D=-esc(w.d);return {w,P:[punta(F,'f',w.a,false),punta(F,'f',w.b,true),punta(D,'d',w.b,true),punta(D,'d',w.a,false)],a:en(0,w.a),b:en(0,w.b),o:afuera(e,a,b)}})}
+/* rayado a 45° de un contorno: tramos separados por paso */
+function rayado(P,paso){const S=[],s=Math.SQRT1_2,pr=q=>(q[0]+q[1])*s,h=P.map(pr),a=Math.min(...h),b=Math.max(...h);if(!(paso>0)||(b-a)/paso>800)return S;
+  for(let v=Math.ceil(a/paso)*paso;v<b;v+=paso){const t=[];P.forEach((q,i)=>{const r=P[(i+1)%P.length],x=h[i]-v,y=pr(r)-v;if((x>0)===(y>0))return;const u=x/(x-y);t.push([q[0]+(r[0]-q[0])*u,q[1]+(r[1]-q[1])*u])});t.sort((x,y)=>x[0]-y[0]);for(let i=0;i+1<t.length;i+=2)S.push([t[i],t[i+1]])}return S}
+/* pasar el dedo sobre los ejes: devuelve los tramos [{e,i,a,b}] que cubrió el trazo */
+function sobreEjes(tr,E,k){const M=new Map(),O=E.filter(e=>e.t==='poli'&&!e.diag);if(!O.length)return [];const pts=[];for(let i=1;i<tr.length;i++){const n=Math.max(1,Math.ceil(dist(tr[i-1],tr[i])/(6*k)));for(let j=0;j<n;j++)pts.push([tr[i-1][0]+(tr[i][0]-tr[i-1][0])*j/n,tr[i-1][1]+(tr[i][1]-tr[i-1][1])*j/n])}pts.push(tr[tr.length-1]);
+  let fuera=0;for(const q of pts){let r=null,m=42*k,lg=0;for(const e of O)lados(e).forEach(([a,b],i)=>{const s=aSeg(q,a,b),l=dist(a,b);if(s.d<m-1.5*k||(s.d<m+1.5*k&&s.d<42*k&&l>lg*1.02)){m=Math.min(m,s.d);lg=l;r={e,i,t:s.t,l}}});
+    if(!r){fuera++;continue}let g=M.get(r.e);if(!g)M.set(r.e,g=new Map());const v=g.get(r.i);if(v){v.a=Math.min(v.a,r.t);v.b=Math.max(v.b,r.t)}else g.set(r.i,{e:r.e,i:r.i,a:r.t,b:r.t,l:r.l})}
+  if(fuera>pts.length*.6)return [];const R=[...M.values()].flatMap(g=>[...g.values()]).filter(v=>(v.b-v.a)*v.l>18*k||(v.b-v.a)>.6);
+  for(const v of R){if(v.a*v.l<26*k)v.a=0;if((1-v.b)*v.l<26*k)v.b=1}return R}
+/* pone un muro en un tramo; si pisa otro, se unen. Devuelve el muro */
+function ponerMuro(e,i,a,b,f,d){e.w=e.w||[];for(const w of e.w.filter(w=>w.i===i&&w.a<=b&&w.b>=a)){a=Math.min(a,w.a);b=Math.max(b,w.b);f=w.f;d=w.d;e.w.splice(e.w.indexOf(w),1)}const w={i,a,b,f,d};e.w.push(w);return w}
 /* rectángulo arrastrado de esquina a esquina: sigue la dirección de la figura más cercana y se apoya en las paredes */
 function rect(a,b,E,k,semi){const paredes=[],dirs=[];let th=0,m=140*k;for(const e of E)if(e.t==='poli'&&!e.diag)for(const [u,v] of lados(e)){paredes.push([u,v]);dirs.push(ang(u,v));const d=Math.min(aSeg(a,u,v).d,aSeg(b,u,v).d);if(d<m&&dist(u,v)>20*k){m=d;th=ang(u,v)}}
   th=((th%(Math.PI/2))+Math.PI/2)%(Math.PI/2);if(th>Math.PI/4)th-=Math.PI/2;const c=Math.cos(th),s=Math.sin(th),dx=b[0]-a[0],dy=b[1]-a[1],w=dx*c+dy*s,h=-dx*s+dy*c;if(Math.abs(w)<14*k||Math.abs(h)<14*k)return null;
@@ -241,5 +264,5 @@ function iman(S,E,k){const O=E.filter(o=>o!==S.e&&o.t==='poli'&&!o.diag&&!(S.con
       const P=q=>q[0]*l[0]+q[1]*l[1],r1=[P(c),P(d)].sort((x,y)=>x-y),r2=[P(u),P(w)].sort((x,y)=>x-y);if(Math.min(r1[1],r2[1])-Math.max(r1[0],r2[0])<0)continue;mb=Math.abs(h);b=[-l[1]*h,l[0]*h,t]}
     if(!b)break;usada=b[2];tot=[tot[0]+b[0],tot[1]+b[1]];p=p.map(q=>[q[0]+b[0],q[1]+b[1]])}
   return tot}
-return {rect,iman,escalar,resolver,dist,aSeg,dentro,contiene,caja,lados,ang,areaS,interpretar,cruz,cuentas,simp}})();
+return {muros,rayado,sobreEjes,ponerMuro,afuera,rect,iman,escalar,resolver,dist,aSeg,dentro,contiene,caja,lados,ang,areaS,interpretar,cruz,cuentas,simp}})();
 if(typeof module!=='undefined')module.exports=Trazos;
