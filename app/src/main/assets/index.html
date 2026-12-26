@@ -171,15 +171,17 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 </section>
 
 <section class="retro" id="fg" hidden>
-  <div class="cab"><button data-inicio aria-label="Volver al inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd"><b>Fotogrametría</b><span>El trabajo se hace en la PC</span></div></div>
-  <h2>Dónde está el vuelo</h2>
-  <div class="par" id="fgD"><button data-d="la PC">Disco de la PC</button><button data-d="G">Disco G</button></div>
-  <label for="fgC">Carpeta</label><input id="fgC" autocomplete="off" autocapitalize="off" placeholder="Vuelos\Manzana 30">
-  <h2>Qué hay que hacer</h2><div class="tildes" id="fgT"></div>
-  <label for="fgO">Indicaciones (opcional)</label><textarea id="fgO"></textarea>
-  <button id="fgE" class="ok">Enviar el pedido a Claude</button>
-  <p id="fgA" aria-live="polite" style="color:var(--tq)"></p>
-  <p>Se abre la app de Claude con el pedido escrito. La PC tiene que estar prendida, con la app de Claude abierta y la carpeta conectada.</p>
+  <div class="cab"><button id="fgAt" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd"><b id="fgTi">Fotogrametría</b><span id="fgSu"></span></div></div>
+  <div id="fgE1" class="col"><button id="fgN" class="ok">Proyecto nuevo</button><div id="fgLi" class="col"></div></div>
+  <div id="fgE2" class="col" hidden>
+    <div id="fgSec" class="col"></div>
+    <h2>Qué hacer ahora</h2><div class="tildes" id="fgT"></div>
+    <p id="fgA" aria-live="polite" style="color:var(--coral)"></p>
+    <div class="par"><button id="fgP">Ver el pedido</button><button id="fgE" class="ok">Enviar a Claude</button></div>
+    <p>El trabajo se hace en la PC: tiene que estar prendida, con la app de Claude abierta y la carpeta conectada.</p>
+    <div id="fgH"></div>
+  </div>
+  <div class="cuadro" id="fgVer" hidden><div><div class="par"><h2 style="flex:1">Pedido para Claude</h2><button id="fgVx" style="flex:none;min-height:40px">Volver</button></div><pre id="fgVt"></pre><div class="par"><button id="fgVc">Copiar</button><button id="fgVe" class="ok">Enviar a Claude</button></div></div></div>
 </section>
 
 <header>
@@ -338,6 +340,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 <script src="js/trazos.js"></script>
 <script src="js/croquisdxf.js"></script>
 <script src="js/croquis.js"></script>
+<script src="js/fotogrametria.js"></script>
 <script src="js/inicio.js"></script>
 <script src="js/main.js"></script>
 </body>

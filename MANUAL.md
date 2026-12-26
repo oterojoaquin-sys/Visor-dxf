@@ -37,7 +37,15 @@ Lo que no confirmaste queda a ojo: ahí valen las cotas escritas.
 
 ### Fotogrametría
 
-Elegí el disco (PC o G), escribí la carpeta del vuelo y marcá los pasos. **Enviar el pedido a Claude** abre la app de Claude con el pedido escrito. El trabajo se hace en la PC, que tiene que estar prendida, con la app de Claude abierta y la carpeta conectada.
+Cada vuelo es un **proyecto** con su ficha, que queda guardada en el celular.
+
+1. **Proyecto nuevo:** nombre, fecha, disco y carpeta. El **nombre especial** (por ejemplo `FG-20261226 Manzana 30`) se arma solo y se puede cambiar.
+2. **Sistema de coordenadas:** marco (POSGAR 2007, POSGAR 94, Campo Inchauspe, WGS 84), faja, UTM o meridiano propio con falso Este, falso Norte y escala. Se puede copiar de los sistemas del visor. El pedido lleva el WKT para el `.prj`.
+3. **Base y GPS, Vuelo y cámara, Puntos fijos y de chequeo, Procesamiento:** completá lo que tengas. Podés incluir los puntos tomados con la app.
+4. Marcá los pasos en **Qué hacer ahora**. **Ver el pedido** lo muestra antes de mandarlo.
+5. **Enviar a Claude** abre la app de Claude con todo escrito. El pedido le indica que nombre el chat con el nombre especial.
+
+Los pedidos siguientes del mismo proyecto llevan la ficha completa otra vez. **Copiar** arma un proyecto nuevo con los mismos datos técnicos. El trabajo se hace en la PC, que tiene que estar prendida, con la app de Claude abierta y la carpeta conectada.
 
 ## 2 bis. La pantalla del visor
 

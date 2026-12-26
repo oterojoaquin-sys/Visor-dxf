@@ -41,7 +41,8 @@ app/src/main/
         ├── trazos.js       anotador: reconocimiento de trazos y cuentas (sin pantalla, se puede probar con node)
         ├── croquisdxf.js   anotador: croquis → DXF (AC1015, cotas DIMENSION; se puede probar con node)
         ├── croquis.js      anotador: pantalla, cotas, gestos, croquis guardados, imagen
-        ├── inicio.js       pantalla de inicio, botón Atrás y Fotogrametría
+        ├── fotogrametria.js  proyectos de vuelo: ficha técnica, WKT del sistema y pedido para Claude
+        ├── inicio.js       pantalla de inicio y botón Atrás
         └── main.js         arranque
 ```
 
