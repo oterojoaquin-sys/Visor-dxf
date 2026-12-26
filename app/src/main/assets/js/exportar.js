@@ -39,7 +39,7 @@ function kmlColor(c){if(c==='FG')return 'ffffffff';let r,g,b;const m=/^#([0-9a-f
 function planoKML(){if(!D)return null;const S=sysNow(),g=(x,y)=>{const p=S.inv(x,y);return p[1].toFixed(8)+','+p[0].toFixed(8)+',0'};
   const t0=S.inv((D.bb[0]+D.bb[2])/2,(D.bb[1]+D.bb[3])/2);if(!isFinite(t0[0])||Math.abs(t0[0])>85)return null;
   const capas=new Map(),est=new Map();let n=0;
-  for(const q of D.prims){if(!q.lo.on||n>250000)continue;const k=q.lo.name;if(!capas.has(k))capas.set(k,[]);const c=kmlColor(q.c==='FG'?q.lo.color:q.c);est.set(c,1);
+  for(const q of D.prims){if(!q.lo.on||n>250000||q.f||q.sg||q.inf)continue;const k=q.lo.name;if(!capas.has(k))capas.set(k,[]);const c=kmlColor(q.c==='FG'?q.lo.color:q.c);est.set(c,1);
     let co;if(q.pt)co=`<Point><coordinates>${g(q.p[0],q.p[1])}</coordinates></Point>`;
     else{const a=[];for(let i=0;i<q.p.length;i+=2)a.push(g(q.p[i],q.p[i+1]));if(q.z)a.push(a[0]);n+=a.length;co=`<LineString><tessellate>1</tessellate><coordinates>${a.join(' ')}</coordinates></LineString>`}
     capas.get(k).push(`<Placemark><styleUrl>#c${c}</styleUrl>${co}</Placemark>`)}

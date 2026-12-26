@@ -1,0 +1,5 @@
+Liberation Sans y Liberation Serif: Red Hat, SIL Open Font License 1.1.
+Liberation Sans Narrow: Red Hat/Ascender, GPL v2 con excepción para tipografías.
+Carlito: tyPoland Lukasz Dziedzic, SIL Open Font License 1.1.
+Se incluyen recortadas a los caracteres que usa el visor. Licencia OFL: https://openfontlicense.org
+DejaVu Sans (en lugar de Verdana y Tahoma): Bitstream Vera / DejaVu, licencia libre. https://dejavu-fonts.github.io/License.html

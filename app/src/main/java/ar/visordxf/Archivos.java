@@ -43,7 +43,10 @@ public class Archivos extends ContentProvider {
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
-        return ParcelFileDescriptor.open(archivo(uri), ParcelFileDescriptor.MODE_READ_ONLY);
+        File f = archivo(uri);
+        /* solo la foto del croquis se puede escribir: la guarda ahí la app de la cámara */
+        if (f.getName().equals("foto-croquis.jpg")) return ParcelFileDescriptor.open(f, ParcelFileDescriptor.parseMode(mode));
+        return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override

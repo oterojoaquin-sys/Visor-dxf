@@ -10,15 +10,19 @@ App Android sin publicidad para agrimensura: anotador de campo, visor DXF, traba
 app/src/main/
 ├── java/ar/visordxf/MainActivity.java   ← "cáscara" Android: WebView, abrir archivos, GPS, receptor RTK (Bluetooth/WiFi), compartir/guardar, HTTP
 ├── java/ar/visordxf/Archivos.java       ← entrega archivos exportados a otras apps (Google Earth, WhatsApp, Claude)
+├── java/ar/visordxf/Letra.java          ← lector de escritura a mano (Google ML Kit)
 ├── java/ar/visordxf/Fotos.java          ← fotos del plano: copia, niveles de detalle y mosaicos de 512 px
 ├── AndroidManifest.xml                  ← permisos (internet, ubicación) y "Abrir con" para .dxf
 └── assets/                              ← la app en sí (HTML + JS, funciona sin internet)
     ├── index.html        ← pantalla: encabezado con la marca, franja de estado, paneles, barra inferior
+    ├── fonts/           ← letras libres equivalentes a Arial, Times, Calibri y Verdana (LICENCIAS.txt)
+    ├── plano/           ← opcional: inicio.dxf, plano que se muestra la primera vez (no se sube al repositorio)
     ├── css/retro.css    ← estilo de inicio, anotador y fotogrametría
     ├── img/              ← marca Otero (marca.svg, isotipo.svg)
     ├── lib/              ← LibreDWG en WebAssembly (de mlightcad/libredwg-web v0.9.16, GPL-3.0): libredwg-web.js adaptado a script común + libredwg-web.wasm
     └── js/
         ├── estado.js       estado compartido, configuración guardada y utilidades
+        ├── letras.js       estilos de texto: tipografías, trazo SHX propio, códigos de TEXT y MTEXT
         ├── dxf.js          lectura del DXF y armado de la geometría (colores ACI, bloques, cotas) + layouts y ventanas gráficas
         ├── dwg.js          DWG → DXF con LibreDWG (carga diferida la primera vez que se abre un DWG)
         ├── proyeccion.js   Gauss-Krüger POSGAR / Campo Inchauspe / meridiano propio, UTM (directa e inversa)
@@ -58,6 +62,8 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 | `keepOn / vibrate` | pantalla encendida, vibración al llegar al punto |
 | `share / save / openFile(nombre, tipo, texto)` | compartir, guardar (selector de carpeta) o abrir (Google Earth) un archivo exportado |
 | `shareB64 / saveB64(nombre, tipo, base64)` | compartir o guardar una imagen (croquis) |
+| `prepararLetra / leerLetra(trazos, antes, id)` | escritura a mano (Letra.java, ML Kit) → `window.__letra(id, estado, candidatos)` |
+| `ultimoNombre / ultimoDatos` | último plano abierto |
 | `askClaude(texto)` | abrir la app de Claude con un pedido escrito |
 | `pickAttachments / sendToClaude(texto)` | adjuntar fotos/PDF y mandar la devolución a la app de Claude |
 | `httpPost(url, encabezados, cuerpo, id)` | POST solo a `api.notion.com` → `window.__http` |

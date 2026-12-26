@@ -1,6 +1,6 @@
 /* Herramientas de agrimensura · Otero — Pantalla de inicio y Fotogrametría (pedidos que la IA ejecuta en la PC) */
 const PANT=['inicio','cq','fg'];let pantalla='inicio';
-function irA(p){pantalla=p;for(const x of PANT)$(x).hidden=x!==p;if(p==='cq')abrirCroquis();else if(p==='inicio')reloj();else if(p==='fg')fgPintar();else resize()}
+function irA(p){pantalla=p;for(const x of PANT)$(x).hidden=x!==p;if(p==='cq')abrirCroquis();else if(p==='inicio')reloj();else if(p==='fg')fgPintar();else{resize();setTimeout(planoInicial,30)}}
 function reloj(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('iHo').innerHTML=s7Html(z(d.getHours())+':'+z(d.getMinutes()));const f=d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});$('iFe').textContent=f[0].toUpperCase()+f.slice(1)}
 setInterval(()=>{if(pantalla==='inicio')reloj()},15000);
 $('inicio').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.ir;
@@ -9,7 +9,7 @@ $('inicio').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=
   else irA(a)};
 document.querySelectorAll('[data-inicio]').forEach(b=>b.onclick=()=>irA('inicio'));$('bIni').onclick=()=>{cerrarHojas();irA('inicio')};
 /* botón Atrás de Android: devuelve true si había algo para cerrar */
-window.__atras=()=>{if(pantalla==='cq'){if(!$('cqPed').hidden)cqPedFin(false);else if(!$('cqM').hidden)cqMenu(false);else if(cqAct){cqConfirmar();cqAct=null;cqPintarTodo()}else irA('inicio');return true}
+window.__atras=()=>{if(pantalla==='cq'){if(!$('cqPed').hidden)cqPedFin(false);else if(!$('cqFo').hidden)$('cqFo').hidden=true;else if(!$('cqM').hidden)cqMenu(false);else if(cqAct){cqConfirmar();cqAct=null;cqPintarTodo()}else irA('inicio');return true}
   if(pantalla==='fg'){irA('inicio');return true}
   if(pantalla==='visor'){if(document.querySelector('.hoja.open'))cerrarHojas();else irA('inicio');return true}
   return false};

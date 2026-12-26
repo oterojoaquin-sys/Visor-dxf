@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="author" content="Joaquín M. Otero · Ingeniero Agrimensor">
 <title>Herramientas de agrimensura · Otero</title>
+<link rel="stylesheet" href="css/letras.css">
 <link rel="stylesheet" href="css/retro.css">
 <style>
 :root{color-scheme:light dark;--bar:light-dark(#ececea,#0b0b0b);--ink:light-dark(#111,#f2f2f0);--mut:light-dark(#5b5b57,#9d9d98);--pan:light-dark(#fff,#1b1b1a);--pan2:light-dark(#f4f4f2,#242423);--line:light-dark(#cfcfca,#353533);--acc:#ffe600;--ok:#30a46c;--warn:#f5a524;--bad:#e5484d;--blue:#2b7fff}
@@ -132,15 +133,15 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 
 <section class="retro" id="cq" hidden>
   <div class="cab"><button data-inicio aria-label="Volver al inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd" id="cqLcd" role="button" aria-label="Cambiar el nombre del croquis"><b id="cqNm"></b><span id="cqSt" aria-live="polite"></span></div><button id="cqB" aria-label="Croquis guardados y compartir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
-  <div id="cqP"><canvas id="cqC"></canvas><div id="cqAy"><div>Dibujá la figura de un trazo:<br>se endereza y se cierra sola.<br><br>Hacé una cruz adentro para semicubierto.<br>Cargá las medidas y tocá Listo:<br>la figura toma su forma real.<br>Dos dedos para mover y agrandar.</div></div></div>
+  <div id="cqP"><canvas id="cqC"></canvas><div id="cqAy"><div>Dibujá la figura de un trazo:<br>se endereza y se cierra sola.<br><br>Hacé una cruz adentro para semicubierto.<br>Cargá las medidas y tocá Listo:<br>la figura toma su forma real.<br>Dos dedos para mover y agrandar.</div></div><button id="cqV" aria-label="Ver todo el croquis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   <div id="cqSel" hidden></div>
   <div id="cqT">
     <button data-m="dibujar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6h16v14z"/></svg>Dibujar</button>
     <button data-m="libre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c4-12 6 8 10-2s4-8 8-6"/></svg>Libre</button>
     <button data-m="texto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v15"/></svg>Texto</button>
+    <button data-a="foto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Foto</button>
     <button data-m="borrar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19l-5-5L13 4l7 7-8 8zM8 9l7 7M8 20h12"/></svg>Borrar</button>
     <button data-a="des"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 010 12H8"/></svg>Deshacer</button>
-    <button data-a="enc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ver todo</button>
   </div>
   <div id="cqK" hidden>
     <div class="lcd"><small id="cqKl"></small><span id="cqKv"></span></div>
@@ -150,14 +151,23 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <button data-k=",">,</button><button data-k="0">0</button><button data-k="listo" class="f">✓ Listo</button><button data-k="ok" class="ok">OK</button>
   </div>
   <div class="cuadro" id="cqM" hidden><div>
-    <div class="par"><button id="cqNue" class="ok">Croquis nuevo</button><button id="cqMx">Volver</button></div>
+    <div class="par"><h2 style="flex:1">Archivo</h2><button id="cqMx" style="flex:none;min-height:40px">Volver</button></div>
+    <div class="par"><button id="cqNue">Nuevo</button><button id="cqAb">Abrir</button></div>
+    <div class="par"><button id="cqGn" class="ok">Guardar</button><button id="cqGc">Guardar como</button></div>
     <h2>Mandar este croquis</h2>
     <div class="par"><button id="cqCom">Compartir imagen</button><button id="cqGua">Guardar imagen</button></div>
+    <h2>Croquis guardados</h2><div id="cqL" style="display:grid;gap:8px;scroll-margin-top:10px"></div>
+    <h2>Copia de seguridad</h2>
+    <div class="par"><button id="cqAr">Abrir archivo del celular</button><button id="cqGa">Guardar archivo en el celular</button></div>
     <h2>Opciones</h2>
     <div class="par"><button id="cqAutoB">Pedir cotas al dibujar</button><button id="cqSolB">Pantalla para el sol</button></div>
-    <h2>Croquis guardados</h2><div id="cqL" style="display:grid;gap:8px"></div>
   </div></div>
-  <div class="cuadro arriba" id="cqPed" hidden><div><label id="cqPt" for="cqPi"></label><input id="cqPi" autocomplete="off"><div class="par"><button id="cqPno">Cancelar</button><button id="cqPok" class="ok">OK</button></div></div></div>
+  <div class="cuadro" id="cqFo" hidden><div><h2>Agregar una foto</h2><button id="cqFoC" class="ok">Sacar una foto</button><button id="cqFoG">Elegir de la galería</button><button id="cqFoX">Cancelar</button></div></div>
+  <input id="cqFi1" type="file" accept="image/*" capture="environment" hidden><input id="cqFi2" type="file" accept="image/*" hidden>
+  <div class="cuadro arriba" id="cqPed" hidden><div><label id="cqPt" for="cqPi"></label><input id="cqPi" autocomplete="off" placeholder="Tocá acá para usar el teclado">
+    <div id="cqPc"></div><canvas id="cqPz" aria-label="Recuadro para escribir a mano"></canvas><p id="cqPs" aria-live="polite"></p>
+    <div class="par"><button id="cqPb">Borrar palabra</button><button id="cqPm">Dejar a mano</button></div>
+    <div class="par"><button id="cqPno">Cancelar</button><button id="cqPok" class="ok">OK</button></div></div></div>
 </section>
 
 <section class="retro" id="fg" hidden>
@@ -309,6 +319,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 </nav>
 
 <script src="js/estado.js"></script>
+<script src="js/letras.js"></script>
 <script src="js/dxf.js"></script>
 <script src="js/proyeccion.js"></script>
 <script src="js/fondo.js"></script>

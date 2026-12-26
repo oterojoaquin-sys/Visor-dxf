@@ -25,7 +25,9 @@ Al abrir la app elegís: **Anotador**, **Visor DXF**, **Base de datos Notion**, 
 - **Ángulos que no son rectos:** con los lados solos, un cuadrilátero puede tener muchas formas. La app conserva los ángulos que dibujaste y muestra la superficie con **≈**. Para fijarla, trazá una diagonal de esquina a esquina, tocala y cargá su medida.
 - **Tocar adentro de una figura:** muestra superficie y perímetro (en figuras a escuadra y triángulos), avisa si las medidas no cierran, y permite ponerle nombre, abrirla, moverla (o mover una esquina) o borrarla.
 - **Libre** no corrige el trazo. **Texto** escribe donde tocás. **Borrar** borra lo que tocás o tachás. Dos dedos: mover y agrandar.
-- **Menú (≡):** croquis guardados, croquis nuevo, compartir o guardar como imagen con tu marca, y pantalla clara para el sol. Todo queda guardado en el celular.
+- **Texto:** tocá dónde va y escribí con el dedo en el recuadro, en imprenta o cursiva. En cada pausa la app pasa a texto lo que escribiste y ofrece otras lecturas por si se equivocó. **Dejar a mano** pone tu letra tal cual. Para usar el teclado, tocá el renglón de arriba. La primera vez baja el lector de letra (necesita internet); después anda sin conexión.
+- **Foto:** sacala en el momento o elegila de la galería. Arrastrala para ubicarla y tirá de una esquina para agrandarla. Se puede dibujar encima.
+- **Menú (≡) → Archivo:** **Nuevo**, **Abrir**, **Guardar** (la primera vez pide el nombre) y **Guardar como**. Lo que vas dibujando queda guardado solo aunque cierres la app. También podés compartir una imagen con tu marca, guardar el croquis como archivo `.croquis` para tener copia o pasarlo a otro celular, y usar la pantalla clara para el sol.
 
 Lo que no confirmaste queda a ojo: ahí valen las cotas escritas.
 
@@ -42,6 +44,8 @@ Elegí el disco (PC o G), escribí la carpeta del vuelo y marcá los pasos. **En
 - **Barra inferior:** Capas · Medir · Posición · Puntos · Trabajos · Más.
 
 ## 3. Abrir un plano
+
+Al entrar, el visor muestra el último plano que abriste.
 
 - **Abrir** → elegí el DXF, o desde el administrador de archivos: tocá el DXF → *Abrir con* → **Herramientas de agrimensura**. También podés *Compartir* el archivo hacia la app.
 - Los DWG también se abren (la primera vez tarda unos segundos).

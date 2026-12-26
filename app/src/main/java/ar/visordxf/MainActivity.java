@@ -74,6 +74,10 @@ public class MainActivity extends Activity {
     private static final int GUARDAR = 3;
     private static final int ADJUNTAR = 4;
     private static final int PERM_BT = 5;
+    private static final int FOTO = 6;
+    private static final String FOTO_CAM = "foto-croquis.jpg";
+    private Letra letra;
+    private Uri fotoCam = null;
     private static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
     private byte[] guardarDatos = null;
     private final ArrayList<File> adjuntos = new ArrayList<>();
@@ -456,6 +460,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         fotos = new Fotos(getCacheDir());
+        letra = new Letra(this::js);
         web = new WebView(this);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -481,6 +486,8 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (chooser != null) chooser.onReceiveValue(null);
                 chooser = cb;
+                String[] tipos = p.getAcceptTypes();
+                if (tipos != null && tipos.length > 0 && tipos[0] != null && tipos[0].startsWith("image/")) return pedirFoto(p.isCaptureEnabled());
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
@@ -503,6 +510,36 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleIntent(intent);
+    }
+
+    /** Foto para un croquis: con la cámara o de la galería. A diferencia de los planos, la lee la página. */
+    private boolean pedirFoto(boolean camara) {
+        Intent i;
+        fotoCam = null;
+        if (camara) {
+            File f = new File(Archivos.carpeta(this), FOTO_CAM);
+            try { new FileOutputStream(f).close(); } catch (IOException e) { chooser = null; return false; }
+            fotoCam = Archivos.uri(f);
+            i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, fotoCam);
+            i.setClipData(ClipData.newRawUri("foto", fotoCam));
+            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } else {
+            i = new Intent(Intent.ACTION_GET_CONTENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+        }
+        try { startActivityForResult(i, FOTO); return true; }
+        catch (Exception e) { chooser = null; exportado(false, "No se pudo abrir " + (camara ? "la cámara." : "la galería.")); return false; }
+    }
+
+    /* ======================= último plano abierto (se muestra al entrar al visor) ======================= */
+    private File ultimo() { return new File(getFilesDir(), "ultimo.plano"); }
+
+    private void recordar(String nombre, byte[] datos) {
+        try (FileOutputStream o = new FileOutputStream(ultimo())) { o.write(datos); }
+        catch (IOException e) { return; }
+        getSharedPreferences("app", MODE_PRIVATE).edit().putString("ultimo", nombre).apply();
     }
 
     private void handleIntent(Intent intent) {
@@ -543,6 +580,7 @@ public class MainActivity extends Activity {
             }
             for (String[] m : t.mundos) fotos.mundo(m[0], m[1]);
             if (t.plano != null) {
+                if (!t.nombre.toLowerCase(Locale.ROOT).endsWith(".croquis")) recordar(t.nombre, t.plano);
                 pendingName = t.nombre;
                 pendingData = Base64.encodeToString(t.plano, Base64.NO_WRAP);
             } else if (t.fotos == 0 && t.errores.isEmpty()) t.errores.add("No se encontró un plano DXF o DWG ni una foto.");
@@ -610,6 +648,13 @@ public class MainActivity extends Activity {
             return;
         }
         if (req == ADJUNTAR) { if (res == RESULT_OK && data != null) copiarAdjuntos(data); return; }
+        if (req == FOTO) {
+            if (chooser == null) return;
+            Uri u = res != RESULT_OK ? null : fotoCam != null ? fotoCam : data == null ? null : data.getData();
+            chooser.onReceiveValue(u == null ? null : new Uri[]{u});
+            chooser = null;
+            return;
+        }
         if (req != PICK || chooser == null) return;
         /* Los archivos se leen acá (no en la página) para poder abrir ZIP y fotos grandes */
         chooser.onReceiveValue(null);
@@ -631,7 +676,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean hasPending() { return pendingData != null; }
         /** Lee un archivo propio de la app (solo carpeta lib/, p. ej. el lector DWG en WebAssembly) y lo devuelve en base64. */
         @JavascriptInterface public String asset(String path) {
-            if (path == null || !path.startsWith("lib/") || path.contains("..")) return "";
+            if (path == null || !(path.startsWith("lib/") || path.startsWith("plano/")) || path.contains("..")) return "";
             try (InputStream in = getAssets().open(path)) {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
                 byte[] buf = new byte[65536];
@@ -696,6 +741,17 @@ public class MainActivity extends Activity {
         /** Abre la app de Claude con un pedido escrito (sin adjuntos). */
         @JavascriptInterface public void askClaude(String t) { runOnUiThread(() -> pedirAClaude(t)); }
         @JavascriptInterface public void openFile(String n, String m, String t) { runOnUiThread(() -> abrirArchivo(n, m, t)); }
+        /** Escritura a mano: prepararLetra baja el lector la primera vez; leerLetra responde en window.__letra(id, estado, candidatos). */
+        @JavascriptInterface public void prepararLetra() { runOnUiThread(() -> letra.preparar()); }
+        @JavascriptInterface public void leerLetra(String datos, String antes, int id) { runOnUiThread(() -> letra.leer(datos, antes, id)); }
+        @JavascriptInterface public String ultimoNombre() { return ultimo().exists() ? getSharedPreferences("app", MODE_PRIVATE).getString("ultimo", "") : ""; }
+        @JavascriptInterface public String ultimoDatos() {
+            try (InputStream in = new java.io.FileInputStream(ultimo())) {
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                Fotos.copiar(in, o);
+                return Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+            } catch (IOException e) { return ""; }
+        }
         @JavascriptInterface public void pickAttachments() { runOnUiThread(MainActivity.this::elegirAdjuntos); }
         @JavascriptInterface public void sendToClaude(String t) { runOnUiThread(() -> enviarAClaude(t)); }
         @JavascriptInterface public void httpPost(String url, String headers, String body, String id) { MainActivity.this.httpPost(url, headers, body, id); }

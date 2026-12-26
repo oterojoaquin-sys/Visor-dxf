@@ -25,14 +25,22 @@ $('bOpen').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;e.target.value='';msg('Leyendo…');
   const im=fs.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.name)),pl=fs.find(f=>!im.includes(f));let n=0;
   for(const f of im)try{await fotoNavegador(f);n++}catch{window.__recibirErr('No se pudo leer la foto '+f.name)}
-  if(pl)openBuf(await pl.arrayBuffer(),pl.name);else if(n)window.__fotos(n,false)};
-function openBuf(buf,name){const h=new TextDecoder('latin1').decode(new Uint8Array(buf,0,Math.min(32,buf.byteLength)));
+  if(pl){const b=await pl.arrayBuffer();if(!/\.croquis$/i.test(pl.name))bd.put('ultimo',{n:pl.name,b}).catch(()=>{});openBuf(b,pl.name)}else if(n)window.__fotos(n,false)};
+/* al entrar al visor: el último plano abierto; si no hay, el que venga con la app; si no, el de ejemplo */
+let visorListo=false;
+async function planoInicial(){if(visorListo)return;visorListo=true;try{
+    if(window.Android){if(Android.ultimoNombre){const n=Android.ultimoNombre();if(n){msg('Leyendo '+n+'…');openBuf(bytesDe(Android.ultimoDatos()).buffer,n);return}}
+      const b=Android.asset?Android.asset('plano/inicio.dxf'):'';if(b)openBuf(bytesDe(b).buffer,'Plano de mensura.dxf');return}
+    const u=await bd.get('ultimo').catch(()=>null);if(u){openBuf(u.b,u.n);return}
+    const r=await fetch('plano/inicio.dxf').catch(()=>null);if(r&&r.ok)openBuf(await r.arrayBuffer(),'Plano de mensura.dxf')}catch{msg('')}}
+function openBuf(buf,name){visorListo=true;const h=new TextDecoder('latin1').decode(new Uint8Array(buf,0,Math.min(32,buf.byteLength)));
+  if(h.startsWith('{"tipo":"croquis-otero"')){msg('');cqImportar(new TextDecoder().decode(buf));return}
   if(/^AC1\d\d\d/.test(h)){abrirDwg(buf,name,h.slice(0,6));return}
   if(h.startsWith('AutoCAD Binary DXF')){msg('Es un DXF binario. Volvé a exportarlo como DXF de texto (ASCII).');return}
   let txt;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{txt=new TextDecoder('windows-1252').decode(buf)}
   setTimeout(()=>load(txt,name),30)}
 /* archivo recibido desde la app Android ("Abrir con") */
-window.__check=()=>{try{const A=window.Android;if(!A||!A.hasPending())return;if(window.irA)irA('visor');const n=A.pendingName();msg('Leyendo '+n+'…');
+window.__check=()=>{try{const A=window.Android;if(!A||!A.hasPending())return;visorListo=true;irA('visor');const n=A.pendingName();msg('Leyendo '+n+'…');
   const b=atob(A.pendingData()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);openBuf(u.buffer,n)}catch(err){msg('No se pudo abrir: '+err.message)}};
 
 /* ---------- medir ---------- */

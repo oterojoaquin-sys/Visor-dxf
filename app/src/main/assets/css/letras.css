@@ -1,0 +1,14 @@
+/* Letras del visor: mismas medidas que Arial, Times New Roman, Arial Narrow y Calibri (ver LICENCIAS.txt) */
+@font-face{font-family:VSans;src:url(../fonts/sans.woff) format('woff');font-weight:normal;font-style:normal}
+@font-face{font-family:VSans;src:url(../fonts/sansb.woff) format('woff');font-weight:bold;font-style:normal}
+@font-face{font-family:VSans;src:url(../fonts/sansi.woff) format('woff');font-weight:normal;font-style:italic}
+@font-face{font-family:VSans;src:url(../fonts/sansbi.woff) format('woff');font-weight:bold;font-style:italic}
+@font-face{font-family:VSerif;src:url(../fonts/serif.woff) format('woff');font-weight:normal;font-style:normal}
+@font-face{font-family:VSerif;src:url(../fonts/serifb.woff) format('woff');font-weight:bold;font-style:normal}
+@font-face{font-family:VSerif;src:url(../fonts/serifi.woff) format('woff');font-weight:normal;font-style:italic}
+@font-face{font-family:VNarrow;src:url(../fonts/narrow.woff) format('woff');font-weight:normal;font-style:normal}
+@font-face{font-family:VNarrow;src:url(../fonts/narrowb.woff) format('woff');font-weight:bold;font-style:normal}
+@font-face{font-family:VCalibri;src:url(../fonts/calibri.woff) format('woff');font-weight:normal;font-style:normal}
+@font-face{font-family:VCalibri;src:url(../fonts/calibrib.woff) format('woff');font-weight:bold;font-style:normal}
+@font-face{font-family:VVerdana;src:url(../fonts/verdana.woff) format('woff');font-weight:normal}
+@font-face{font-family:VVerdana;src:url(../fonts/verdanab.woff) format('woff');font-weight:bold}
