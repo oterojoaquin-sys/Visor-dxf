@@ -41,6 +41,8 @@ app/src/main/
         ├── trazos.js       anotador: reconocimiento de trazos y cuentas (sin pantalla, se puede probar con node)
         ├── croquisdxf.js   anotador: croquis → DXF (AC1015, cotas DIMENSION; se puede probar con node)
         ├── croquis.js      anotador: pantalla, cotas, gestos, croquis guardados, imagen
+        ├── guardar.js      elegir destino: celular, Drive o PC
+        ├── colores.js      color de la app
         ├── pdf.js          visor de PDF y armado de archivos PDF
         ├── escaner.js      escáner: hojas A4 y plano con varias fotos
         ├── pc.js           PC vinculada: explorador, abrir y guardar

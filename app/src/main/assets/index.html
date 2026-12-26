@@ -15,13 +15,13 @@ html,body{height:100%}
 body{margin:0;background:var(--bar);color:var(--ink);font:16px/1.4 system-ui,"Roboto",sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;-webkit-tap-highlight-color:transparent}
 button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:10px;cursor:pointer}
 button:disabled{opacity:.45}
-button.prim{background:var(--acc);color:#111;border-color:var(--acc);width:100%;min-height:50px;font-size:17px}
+button.prim{background:var(--acc);color:var(--acct,#111);border-color:var(--acc);width:100%;min-height:50px;font-size:17px}
 button.chico{min-height:36px;padding:0 10px;font-size:14px}
-button[aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--acc);color:var(--acct,#111);border-color:var(--acc)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input,select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;background:var(--pan2);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:100%}
-input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#c9b400}
-input[type=range]{padding:0;accent-color:#c9b400}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+input[type=range]{padding:0;accent-color:var(--acc)}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 label.ck{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px;margin:0}
 h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:20px 0 6px;font-weight:700}
@@ -31,14 +31,14 @@ h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{flex:1;border:0;border-radius:0;padding:0 6px;font-size:14px;background:var(--pan2)}
 .seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed=true]{background:var(--acc);color:#111}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acct,#111)}
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--pan2);border:1px solid var(--line);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* inicio con la marca */
 #splash{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 20px;text-align:center;transition:opacity .4s}
 #splash img{width:min(78vw,420px)}
-#splash div{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#19e6d6}
+#splash div{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--tq)}
 #splash.fuera{opacity:0;pointer-events:none}
 
 /* encabezado */
@@ -68,7 +68,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #attr[hidden]{display:none}
 #bFalta{position:absolute;left:10px;right:68px;bottom:14px;display:flex;align-items:center;gap:8px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;z-index:3}#bFalta[hidden]{display:none}#bFalta span{flex:1;overflow-wrap:anywhere}
 #agua{position:absolute;left:10px;top:10px;width:26px;opacity:.35;pointer-events:none;z-index:1}
-#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:9;display:none;max-width:90%;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:70;border:1px solid #555;display:none;max-width:90%;text-align:center}
 
 /* hojas (paneles) */
 .hoja{position:absolute;left:0;right:0;bottom:0;max-height:78%;background:var(--pan);border-top:1px solid var(--line);border-radius:16px 16px 0 0;display:none;flex-direction:column;z-index:5;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
@@ -131,9 +131,12 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <button data-ir="pc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM9 20h6M12 16v4M8 10l3 3 5-5"/></svg><span>PC<small id="iPc">Sin vincular</small></span></button>
     <button data-ir="wa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H11l-5 4v-4H3zM7 9h10M7 12.5h6"/></svg><span>WhatsApp laboral<small>Abrir los mensajes</small></span></button>
     <button data-ir="fac"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-2.5-2-2.5 2-2-2-2 2-2.500-2L5 21zM8.500 8h7M8.500 12h7M8.500 16h4"/></svg><span>Facturador ARCA<small>Monotributo</small></span></button>
+    <button data-ir="color"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500S13 16 15 16h2.500A3.500 3.500 0 0 0 21 12.500C21 7 17 3 12 3zM7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg><span>Colores<small>Cambiar el de la app</small></span></button>
     <button data-ir="pend" class="pend" data-n="Agenda"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5M8 14h3M8 17h6"/></svg><span>Agenda<small>En preparación</small></span></button>
     <button data-ir="pend" class="pend" data-n="IA"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4M10 10h4v4h-4z"/></svg><span>IA<small>En preparación</small></span></button>
   </div>
+  <div class="cuadro" id="coM" style="position:fixed" hidden><div><div class="par"><h2 style="flex:1">Color de la app</h2><button id="coX" class="ok" style="flex:none;min-height:44px">Listo</button></div>
+    <div id="coLi"></div><div class="cp"><label for="coTo">Otro tono</label><input id="coTo" type="range" min="0" max="359"></div></div></div>
   <div class="cuadro" id="waM" style="position:fixed" hidden><div><h2>WhatsApp laboral</h2>
     <p>No está instalado en este celular. Se hace una sola vez:</p>
     <p>1. Instalá WhatsApp Business y tocá Aceptar y continuar.<br>2. En vez de poner un número, abrí el menú de tres puntos y elegí vincular como dispositivo complementario.<br>3. En el teléfono del trabajo: Dispositivos vinculados → Vincular un dispositivo, y escaneá el código.</p>
@@ -170,7 +173,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <h2>Opciones</h2>
     <div class="par"><button id="cqAutoB">Pedir cotas al dibujar</button><button id="cqSolB">Pantalla para el sol</button></div>
   </div></div>
-  <div class="cuadro" id="cqFm" hidden><div><div class="par"><h2 style="flex:1">Formato</h2><button id="cqFx" style="flex:none;min-height:40px">Volver</button></div><div id="cqFl" class="fmts"></div><div class="par"><button id="cqCom">Compartir</button><button id="cqGua" class="ok">Guardar en el celular</button></div><button id="cqGp" hidden>Guardar en la PC</button></div></div>
+  <div class="cuadro" id="cqFm" hidden><div><div class="par"><h2 style="flex:1">Formato</h2><button id="cqFx" style="flex:none;min-height:40px">Volver</button></div><div id="cqFl" class="fmts"></div><div class="par"><button id="cqCom">Compartir</button><button id="cqGua" class="ok">Guardar en…</button></div></div></div>
   <div class="cuadro" id="cqFo" hidden><div><h2>Agregar una foto</h2><button id="cqFoC" class="ok">Sacar una foto</button><button id="cqFoG">Elegir de la galería</button><button id="cqFoX">Cancelar</button></div></div>
   <input id="cqFi1" type="file" accept="image/*" capture="environment" hidden><input id="cqFi2" type="file" accept="image/*" hidden>
   <div class="cuadro arriba" id="cqPed" hidden><div><label id="cqPt" for="cqPi"></label><input id="cqPi" autocomplete="off" placeholder="Tocá acá para usar el teclado">
@@ -185,7 +188,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
   <div id="pdNo" class="col"><p>Abrí un PDF del celular o del Drive. Los de la PC se abren desde el botón PC.</p><button id="pdAb" class="ok">Abrir un PDF</button></div>
   <div id="pdMa"><canvas id="pdC" aria-label="Hoja del PDF"></canvas></div>
   <div id="pdPg" class="par" hidden><button id="pdAn">‹ Anterior</button><button id="pdSi">Siguiente ›</button></div>
-  <div id="pdBa" class="par" hidden><button id="pdAb2">Abrir</button><button id="pdGu">Guardar</button><button id="pdCo">Compartir</button></div>
+  <div id="pdBa" class="par" hidden><button id="pdAb2">Abrir</button><button id="pdGu">Guardar en…</button><button id="pdCo">Compartir</button></div>
 </section>
 
 <section class="retro" id="es" hidden>
@@ -216,7 +219,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <div id="esHo" class="hojas"></div><p id="esTx"></p>
     <div class="cp"><label for="esNo">Nombre</label><input id="esNo" autocomplete="off"></div>
     <div class="par"><button id="esMa">Agregar hojas</button><button id="esVo">Corregir</button><button id="esVe">Ver el PDF</button></div>
-    <div class="par"><button id="esGu">Guardar</button><button id="esCm" class="ok">Compartir</button></div><button id="esPC" hidden>Guardar en la PC</button>
+    <div class="par"><button id="esGu">Guardar en…</button><button id="esCm" class="ok">Compartir</button></div>
   </div>
   <div class="cuadro" id="esCar" style="position:fixed" hidden><div><p id="esCt" aria-live="polite"></p><div id="esBa"><i id="esCb"></i></div><p>Puede tardar un par de minutos. No cierres la app.</p></div></div>
 </section>
@@ -274,7 +277,6 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <button id="fCentro" title="Centrar en mi posición" aria-label="Centrar en mi posición" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button id="fAjustar" title="Ver todo el plano" aria-label="Ver todo el plano"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
-  <div id="toast"></div>
 
   <section class="hoja" id="h-capas"><div class="hd"><h2>Capas</h2><button class="chico" id="lAll">Todas</button><button class="chico" id="lNone">Ninguna</button><button class="x" data-cerrar>×</button></div>
     <div class="bd"><div id="ll"></div></div></section>
@@ -327,7 +329,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
       <div id="pLista" class="lista"></div>
       <h3>Exportar</h3>
       <div class="seg" id="pFmt"><button data-x="csv">CSV</button><button data-x="dxf">DXF</button><button data-x="kml">KML</button></div>
-      <div class="bts"><button id="pCompartir">Compartir</button><button id="pGuardar">Guardar en el celular</button></div>
+      <div class="bts"><button id="pCompartir">Compartir</button><button id="pGuardar">Guardar en…</button></div>
       <div class="bts"><button id="pBorrar" class="chico">Borrar todos los puntos</button></div>
     </div></section>
 
@@ -362,7 +364,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
       <label for="fotoOp">Intensidad de la foto</label><input type="range" id="fotoOp" min="10" max="100" value="100">
       <p class="nota">Es la ortofoto insertada en el DXF. Para que aparezca sola, abrí el ZIP con el DXF y la foto, o elegí los dos archivos juntos.</p>
       <h3>Google Earth</h3>
-      <div class="bts"><button id="kAbrir">Abrir el plano en Google Earth</button><button id="kComp">Compartir KML</button></div>
+      <div class="bts"><button id="kAbrir">Abrir el plano en Google Earth</button><button id="kComp">Compartir KML</button><button id="kGu">Guardar KML en…</button></div>
       <h3>Ir a coordenadas</h3>
       <div class="fila"><div><label for="cX">X (Este)</label><input id="cX" inputmode="decimal"></div><div><label for="cY">Y (Norte)</label><input id="cY" inputmode="decimal"></div></div>
       <div class="bts"><button id="cIr">Replantear este punto</button></div>
@@ -391,7 +393,11 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
   <button data-h="h-mas"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Más</button>
 </nav>
 
+<div class="retro" id="gd" hidden><div class="cuadro" id="gdF"><div><div class="par"><h2 style="flex:1">Guardar en</h2><button id="gdX" style="flex:none;min-height:40px">Volver</button></div><p id="gdN"></p>
+  <div id="gdO" class="col"><button data-d="cel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v20H7zM11 18h2"/></svg><span>Celular<small>Descargas, carpeta Agrimensura</small></span></button><button data-d="drive"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l6 11-4 7H6l-4-7zM8 3l6 11M22 14H9M6 21l6-11"/></svg><span>Google Drive<small>Elegís la cuenta y la carpeta</small></span></button><button data-d="pc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM9 20h6M12 16v4"/></svg><span>PC<small id="gdPs"></small></span></button><button data-d="otra" class="fin">Otra carpeta del celular</button></div></div></div></div>
+<div id="toast" role="status"></div>
 <script src="js/estado.js"></script>
+<script src="js/colores.js"></script>
 <script src="js/letras.js"></script>
 <script src="js/dxf.js"></script>
 <script src="js/proyeccion.js"></script>
@@ -412,6 +418,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 <script src="js/croquisdxf.js"></script>
 <script src="js/croquis.js"></script>
 <script src="js/pc.js"></script>
+<script src="js/guardar.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/escaner.js"></script>
 <script src="js/fotogrametria.js"></script>

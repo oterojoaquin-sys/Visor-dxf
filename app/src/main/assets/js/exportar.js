@@ -6,8 +6,8 @@ const fecha=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.g
 const baseNombre=()=>($('fn').textContent||'plano').replace(/\.dxf$/i,'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'plano';
 
 /* entregar el archivo: compartir, guardar o abrir con otra app */
-function entregar(nombre,tipo,texto,modo){
-  try{if(window.Android&&Android.share){if(modo==='guardar')Android.save(nombre,tipo,texto);else if(modo==='abrir')Android.openFile(nombre,tipo,texto);else Android.share(nombre,tipo,texto);return}}catch(e){toast('No se pudo exportar: '+e.message);return}
+function entregar(nombre,tipo,texto,modo){if(modo==='guardar'){guardarEn(nombre,tipo,{b64:()=>b64De(new TextEncoder().encode(texto))});return}
+  try{if(window.Android&&Android.share){if(modo==='abrir')Android.openFile(nombre,tipo,texto);else Android.share(nombre,tipo,texto);return}}catch(e){toast('No se pudo exportar: '+e.message);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:tipo}));a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 window.__exportado=(ok,m)=>toast(m||(ok?'Listo':'No se pudo'));
 

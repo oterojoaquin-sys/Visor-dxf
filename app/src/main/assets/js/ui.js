@@ -52,7 +52,7 @@ function iniciarMas(){const fs=$('fondoSel'),pint=()=>{for(const b of fs.childre
   fs.onclick=e=>{const b=e.target.closest('button');if(!b)return;fondo=b.dataset.b;cfg.set('fondo',fondo);pint();req();
     if(fondo&&D&&isFinite(D.bb[0])){const g=sysNow().inv((D.bb[0]+D.bb[2])/2,(D.bb[1]+D.bb[3])/2);if(!(g[0]<-20&&g[0]>-56&&g[1]<-52&&g[1]>-75))toast('El plano no cae en Argentina con el sistema elegido: revisá Posición → Sistema.',4500)}};
   $('fondoOp').value=fondoOp;$('fondoOp').oninput=e=>{fondoOp=+e.target.value;cfg.set('fondoOp',fondoOp);req()};
-  $('kAbrir').onclick=()=>exportarPlano('abrir');$('kComp').onclick=()=>exportarPlano('compartir');
+  $('kAbrir').onclick=()=>exportarPlano('abrir');$('kComp').onclick=()=>exportarPlano('compartir');$('kGu').onclick=()=>exportarPlano('guardar');
   $('cIr').onclick=()=>{const X=numAR($('cX').value),Y=numAR($('cY').value);if(!isFinite(X)||!isFinite(Y)){toast('Escribí X e Y.');return}
     sel=null;selRows=[];selV=[X,Y,'Coordenada'];view.ox=X;view.oy=Y;cerrarHojas();actualizarNav();req();out.innerHTML=`Destino: X ${fmt(X)} · Y ${fmt(Y)}`};
   $('bArba').onclick=()=>abrirHoja('h-arba');

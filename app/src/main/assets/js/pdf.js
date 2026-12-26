@@ -32,7 +32,7 @@ function pdPedir(zona){const h=pdHoja();if(!h||!pdApp())return;const r=window.de
   if(z[4]<2||z[5]<2)return;const id=++pdN,p=pdP,d=pdD;pdCb.set(id,b=>{if(p!==pdP||d!==pdD)return;if(!b){if(!zona)$('pdAv').textContent='No se pudo dibujar esta hoja.';return}const im=new Image();im.onload=()=>{if(p!==pdP||d!==pdD||(zona&&id<pdN))return;if(zona)pdZ={im,z};else pdB=im;pdDib();if(!zona)pdFino()};im.src='data:image/jpeg;base64,'+b});Android.pdfDibujar(p,z[0],z[1],z[2],z[3],z[4],z[5],id)}
 /* al dejar de mover, si la hoja entera ya no alcanza, pide la zona nítida */
 function pdFino(){clearTimeout(pdTm);pdTm=setTimeout(()=>{if(pdB&&!pdPt.size&&pdV.k*(window.devicePixelRatio||1)>pdB.naturalWidth/pdHoja()[0]*1.05)pdPedir(true)},160)}
-function pdDib(){const w=pdW(),h=pdH(),r=window.devicePixelRatio||1;if(!w||!h)return;if(pdC.width!==Math.round(w*r)||pdC.height!==Math.round(h*r)){pdC.width=Math.round(w*r);pdC.height=Math.round(h*r)}const x=pdC.getContext('2d');x.setTransform(r,0,0,r,0,0);x.fillStyle='#0a1516';x.fillRect(0,0,w,h);const p=pdHoja();if(!p)return;
+function pdDib(){const w=pdW(),h=pdH(),r=window.devicePixelRatio||1;if(!w||!h)return;if(pdC.width!==Math.round(w*r)||pdC.height!==Math.round(h*r)){pdC.width=Math.round(w*r);pdC.height=Math.round(h*r)}const x=pdC.getContext('2d');x.setTransform(r,0,0,r,0,0);x.fillStyle=COL.vid;x.fillRect(0,0,w,h);const p=pdHoja();if(!p)return;
   x.fillStyle='#fff';x.fillRect(pdV.x,pdV.y,p[0]*pdV.k,p[1]*pdV.k);x.imageSmoothingQuality='high';if(pdB)x.drawImage(pdB,pdV.x,pdV.y,p[0]*pdV.k,p[1]*pdV.k);if(pdZ){const z=pdZ.z;x.drawImage(pdZ.im,pdV.x+z[0]*pdV.k,pdV.y+z[1]*pdV.k,z[2]*pdV.k,z[3]*pdV.k)}}
 function pdZoom(f,cx,cy){const h=pdHoja(),m=Math.min(pdW()/h[0],pdH()/h[1])*.6,k=Math.max(m,Math.min(40,pdV.k*f));f=k/pdV.k;pdV.x=cx-(cx-pdV.x)*f;pdV.y=cy-(cy-pdV.y)*f;pdV.k=k}
 /* la hoja nunca se pierde de vista */
@@ -46,4 +46,4 @@ pdC.addEventListener('pointerup',pdFin);pdC.addEventListener('pointercancel',pdF
 new ResizeObserver(()=>{if(pantalla==='pdf'&&pdD)pdEnc()}).observe(pdC);
 $('pdAt').onclick=()=>window.__atras();$('pdAn').onclick=()=>pdIr(pdP-1);$('pdSi').onclick=()=>pdIr(pdP+1);
 for(const i of ['pdAb','pdAb2'])$(i).onclick=()=>{if(!pdApp()){$('pdAv').textContent='El visor de PDF anda en la app instalada.';return}$('file').click()};
-$('pdCo').onclick=()=>Android.pdfCompartir();$('pdGu').onclick=()=>Android.pdfGuardar();
+$('pdCo').onclick=()=>Android.pdfCompartir();$('pdGu').onclick=()=>guardarEn(pdD.n,'application/pdf',{pdf:true});

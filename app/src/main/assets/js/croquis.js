@@ -197,9 +197,9 @@ let cqPedCb=null,cqPedQ=null;
    En la app lee la letra (imprenta o cursiva) Google ML Kit, dentro del celular. Cada pausa agrega lo escrito al texto. */
 const cqPz=$('cqPz'),pzX=cqPz.getContext('2d');let pzT=[],pzC=null,pzTm=null,pzId=0,pzPre='',pzUlt=false;
 const pzApp=()=>!!(window.Android&&Android.leerLetra);
-function pzDib(){const r=window.devicePixelRatio||1,w=cqPz.clientWidth,h=cqPz.clientHeight;if(!w)return;cqPz.width=w*r;cqPz.height=h*r;pzX.setTransform(r,0,0,r,0,0);pzX.fillStyle='#020c0d';pzX.fillRect(0,0,w,h);pzX.strokeStyle='#0b4a4c';pzX.setLineDash([6,5]);pzX.beginPath();pzX.moveTo(10,h*.7);pzX.lineTo(w-10,h*.7);pzX.stroke();pzX.setLineDash([]);
-  pzX.strokeStyle=pzUlt?'#0fa9a6':'#19e6d6';pzX.lineWidth=3.5;pzX.lineCap=pzX.lineJoin='round';for(const t of pzT){pzX.beginPath();t.forEach((p,i)=>i?pzX.lineTo(p[0],p[1]):pzX.moveTo(p[0],p[1]));if(t.length===1)pzX.lineTo(t[0][0]+.1,t[0][1]);pzX.stroke()}
-  if(!pzT.length&&!pzC){pzX.fillStyle='#4c7a78';pzX.font='14px ui-monospace,"Roboto Mono",monospace';pzX.textAlign='center';pzX.fillText('Escribí acá con el dedo',w/2,h*.45)}}
+function pzDib(){const r=window.devicePixelRatio||1,w=cqPz.clientWidth,h=cqPz.clientHeight;if(!w)return;cqPz.width=w*r;cqPz.height=h*r;pzX.setTransform(r,0,0,r,0,0);pzX.fillStyle=COL.vid;pzX.fillRect(0,0,w,h);pzX.strokeStyle=COL.tq3;pzX.setLineDash([6,5]);pzX.beginPath();pzX.moveTo(10,h*.7);pzX.lineTo(w-10,h*.7);pzX.stroke();pzX.setLineDash([]);
+  pzX.strokeStyle=pzUlt?COL.tq2:COL.tq;pzX.lineWidth=3.5;pzX.lineCap=pzX.lineJoin='round';for(const t of pzT){pzX.beginPath();t.forEach((p,i)=>i?pzX.lineTo(p[0],p[1]):pzX.moveTo(p[0],p[1]));if(t.length===1)pzX.lineTo(t[0][0]+.1,t[0][1]);pzX.stroke()}
+  if(!pzT.length&&!pzC){pzX.fillStyle=COL.tenue;pzX.font='14px ui-monospace,"Roboto Mono",monospace';pzX.textAlign='center';pzX.fillText('Escribí acá con el dedo',w/2,h*.45)}}
 function pzLimpiar(){pzT=[];pzUlt=false;clearTimeout(pzTm);pzDib()}
 function pzOpc(l){$('cqPc').innerHTML=l.map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join('');}
 $('cqPc').onclick=e=>{const b=e.target.closest('button');if(b)$('cqPi').value=pzPre+b.dataset.s};
@@ -298,9 +298,9 @@ $('cqSolB').onclick=()=>{cqSol=!cqSol;cfg.set('croquisSol',cqSol);cqMenu();cqPin
 $('cqLcd').onclick=()=>{const c=cqN();if(!c.g){cqGuardarN();return}cqPedir('Nombre del croquis',c.n,s=>{if(s)c.n=cqLibre(s,c)})};
 /* ---------- guardar o compartir en un formato ---------- */
 const FMT={croquis:['De esta app (.croquis)','Se vuelve a abrir y se sigue editando. Lleva las fotos.'],dxf:['DXF para AutoCAD','En metros, con las cotas como objetos de cota.'],png:['Imagen PNG','Con tu logo, para mandar o imprimir.']};
-function cqFormato(){$('cqFm').hidden=false;$('cqGp').hidden=!pcCfg;$('cqFl').innerHTML=Object.entries(FMT).map(([k,[a,b]])=>`<button data-k="${k}" aria-pressed="${k===cqFmt}">${a}<small>${b}</small></button>`).join('')}
+function cqFormato(){$('cqFm').hidden=false;$('cqFl').innerHTML=Object.entries(FMT).map(([k,[a,b]])=>`<button data-k="${k}" aria-pressed="${k===cqFmt}">${a}<small>${b}</small></button>`).join('')}
 $('cqFl').onclick=e=>{const b=e.target.closest('button');if(!b)return;cqFmt=b.dataset.k;cfg.set('croquisFmt',cqFmt);cqFormato()};$('cqFx').onclick=()=>$('cqFm').hidden=true;
-$('cqEx').onclick=()=>{cqMenu(false);cqFormato()};$('cqCom').onclick=()=>cqExportar('compartir');$('cqGp').onclick=()=>cqExportar('pc');$('cqGua').onclick=()=>cqExportar('guardar');
+$('cqEx').onclick=()=>{cqMenu(false);cqFormato()};$('cqCom').onclick=()=>cqExportar('compartir');$('cqGua').onclick=()=>cqExportar('guardar');
 
 /* imagen blanca con la marca, para mandar o imprimir */
 function cqImagen(){const c=cqN(),b=cqCaja();if(!b)return null;const W=1600,cab=190,pie=70,m=150,bw=Math.max(b[2]-b[0],40),bh=Math.max(b[3]-b[1],40);
@@ -309,7 +309,7 @@ function cqImagen(){const c=cqN(),b=cqCaja();if(!b)return null;const W=1600,cab=
   x.save();x.translate(0,cab);x.beginPath();x.rect(0,0,W,H);x.clip();cqPinta(x,c.els,V,W,H,TEMA.papel,2.3,false);x.restore();
   x.fillStyle='#000';x.fillRect(0,0,W,cab);x.save();x.translate(44,32);x.scale(126/MARCA_H,126/MARCA_H);x.fillStyle='#fff';x.fill(new Path2D(MARCA_D),'evenodd');x.restore();
   x.textAlign='right';x.textBaseline='alphabetic';x.fillStyle='#fff';let f=46;do{x.font=`700 ${f}px system-ui,Roboto,sans-serif`;f-=2}while(x.measureText(c.n).width>1050&&f>20);x.fillText(c.n,W-44,92);
-  x.fillStyle='#19e6d6';x.font='500 30px system-ui,Roboto,sans-serif';x.fillText('Croquis de campo · '+new Date(c.t).toLocaleDateString('es-AR'),W-44,140);
+  x.fillStyle=COL.tq;x.font='500 30px system-ui,Roboto,sans-serif';x.fillText('Croquis de campo · '+new Date(c.t).toLocaleDateString('es-AR'),W-44,140);
   x.fillStyle='#444';x.font='500 27px system-ui,Roboto,sans-serif';x.textAlign='left';const fs=c.els.filter(e=>e.t==='poli'&&!e.diag&&e.z);x.fillText(fs.length&&fs.every(e=>e.esc)?(fs.every(e=>e.r.f)?'Dibujado según las medidas cargadas, en metros.':'Dibujado según las medidas cargadas, en metros. Hay ángulos sin medir.'):'Croquis sin escala. Medidas en metros.',44,cab+H+42);x.textAlign='right';x.fillText(AUTOR,W-44,cab+H+42);
   return cv2.toDataURL('image/png')}
 async function cqExportar(modo){$('cqFm').hidden=true;const c=cqN();if(!c.els.length){cqMsg('EL CROQUIS ESTÁ VACÍO');return}
@@ -318,8 +318,8 @@ async function cqExportar(modo){$('cqFm').hidden=true;const c=cqN();if(!c.els.le
     else if(cqFmt==='dxf'){const t=CroquisDXF.armar(c,cqVal,cqFmt2);if(!t){cqMsg('NO HAY NADA DIBUJADO PARA EL DXF');return}b=CroquisDXF.bytes(t);mime='application/dxf';const f=c.els.filter(e=>e.t==='poli'&&!e.diag);av=c.els.some(e=>e.t==='foto')?'EL DXF VA SIN LAS FOTOS':f.some(e=>!e.esc)?'HAY FIGURAS SIN CONFIRMAR: VAN A OJO':''}
     else b=await cqPropio()}catch{cqMsg('NO SE PUDO ARMAR EL ARCHIVO');return}
   const n=cqNomArch(c)+'.'+cqFmt;if(av)cqMsg(av);
-  if(modo==='pc'){let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));pcElegir({t:'Guardar '+n,tipo:'carpeta',ok:'Guardar acá',r:cfg.get('pcRuta',''),vuelve:'cq'},async r=>{cqMsg('GUARDANDO EN LA PC…');try{await pcGuardar(r,n,btoa(s));cqMsg('GUARDADO EN LA PC')}catch(e){cqMsg(e.cod===409?'YA HAY UNO CON ESE NOMBRE EN ESA CARPETA':'NO SE PUDO GUARDAR EN LA PC')}});return}
-  try{if(window.Android&&Android.shareB64){let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));const b64=btoa(s);modo==='guardar'?Android.saveB64(n,mime,b64):Android.shareB64(n,mime,b64);return}}catch{cqMsg('NO SE PUDO EXPORTAR');return}
+  if(modo==='guardar'){guardarEn(n,mime,{b64:()=>b64De(b)},t=>cqMsg(t.toUpperCase()));return}
+  try{if(window.Android&&Android.shareB64){let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));const b64=btoa(s);Android.shareB64(n,mime,b64);return}}catch{cqMsg('NO SE PUDO EXPORTAR');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:mime}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 function iniciarCroquis(){if(!Array.isArray(cqs)||!cqs.length){cqs=[];cqNuevo()}cqI=Math.max(0,Math.min(cqI,cqs.length-1));

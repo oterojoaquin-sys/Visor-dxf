@@ -64,6 +64,20 @@ La PC tiene que estar prendida, con tu sesión de Windows iniciada y sin suspend
 
 El error de unión no incluye las ondas del papel ni cuánto se estiró. Antes de medir sobre el PDF, controlá una distancia conocida en cada dirección.
 
+### Guardar en…
+
+Los escaneos, los PDF, los croquis, los puntos y el KML se guardan donde elijas, cada vez:
+
+- **Celular:** en Descargas, carpeta Agrimensura.
+- **Google Drive:** se abre la app de Drive para elegir cuenta y carpeta.
+- **PC:** en la carpeta que elijas, con la PC prendida y vinculada.
+
+Nunca reemplaza un archivo que ya existe.
+
+### Colores
+
+En el inicio, **Colores** cambia el color principal. Con **Otro tono** se elige cualquiera.
+
 ### Visor PDF
 
 Pellizcá para acercar, tocá dos veces para acercar o volver a la hoja entera. **Compartir** y **Guardar** mandan el PDF original.

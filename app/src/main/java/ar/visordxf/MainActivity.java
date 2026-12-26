@@ -346,6 +346,51 @@ public class MainActivity extends Activity {
         try { startActivityForResult(i, GUARDAR); } catch (Exception e) { exportado(false, "No se pudo abrir el selector de carpetas."); }
     }
 
+    private void destino(String d, String nombre, String mime, byte[] datos) {
+        if ("cel".equals(d) && Build.VERSION.SDK_INT >= 29) aDescargas(nombre, mime, datos);
+        else if ("drive".equals(d)) runOnUiThread(() -> aDrive(nombre, mime, datos));
+        else runOnUiThread(() -> guardar(nombre, mime, datos));
+    }
+
+    /** Si ya hay un archivo con ese nombre, Android le agrega un número: nunca se reemplaza. */
+    @android.annotation.TargetApi(29)
+    private void aDescargas(String nombre, String mime, byte[] datos) {
+        android.content.ContentValues v = new android.content.ContentValues();
+        v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, limpio(nombre));
+        v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+        v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Agrimensura");
+        v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
+        Uri u = null;
+        try {
+            u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (u == null) throw new IOException();
+            try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(datos); }
+            v.clear();
+            v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
+            getContentResolver().update(u, v, null, null);
+            exportado(true, "Guardado en Descargas, carpeta Agrimensura");
+        } catch (Exception e) {
+            if (u != null) try { getContentResolver().delete(u, null, null); } catch (Exception ignored) { }
+            exportado(false, "No se pudo guardar en el celular.");
+        }
+    }
+
+    private void aDrive(String nombre, String mime, byte[] datos) {
+        try {
+            Uri u = Archivos.uri(escribir(nombre, datos));
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType(mime);
+            i.setPackage("com.google.android.apps.docs");
+            i.putExtra(Intent.EXTRA_STREAM, u);
+            i.putExtra(Intent.EXTRA_SUBJECT, limpio(nombre));
+            i.putExtra(Intent.EXTRA_TITLE, limpio(nombre));
+            i.setClipData(ClipData.newRawUri(nombre, u));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(i);
+        } catch (android.content.ActivityNotFoundException e) { exportado(false, "Para guardar en el Drive hace falta la app de Google Drive en este celular."); }
+        catch (Exception e) { exportado(false, "No se pudo enviar al Drive."); }
+    }
+
     private void elegirAdjuntos() {
         Intent i = new Intent(Intent.ACTION_GET_CONTENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -942,6 +987,9 @@ public class MainActivity extends Activity {
         /** Abre la app de Claude con un pedido escrito (sin adjuntos). */
         @JavascriptInterface public void askClaude(String t) { runOnUiThread(() -> pedirAClaude(t)); }
         @JavascriptInterface public void openFile(String n, String m, String t) { runOnUiThread(() -> abrirArchivo(n, m, t)); }
+        /** Guardar: en Descargas/Agrimensura del celular, o en Google Drive (su app pregunta cuenta y carpeta). */
+        @JavascriptInterface public void aCelular(String n, String m, String b) { destino("cel", n, m, Base64.decode(b, Base64.DEFAULT)); }
+        @JavascriptInterface public void aDrive(String n, String m, String b) { destino("drive", n, m, Base64.decode(b, Base64.DEFAULT)); }
         /** Visor de PDF */
         @JavascriptInterface public boolean pdfPendiente() { boolean p = pdfPendiente; pdfPendiente = false; return p; }
         @JavascriptInterface public boolean pdfHay() { return archivoPdf().exists(); }
@@ -954,8 +1002,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void pdfCompartir() {
             try { byte[] d = leerArchivo(archivoPdf()); runOnUiThread(() -> compartir(nombrePdf(), "application/pdf", d)); } catch (IOException | OutOfMemoryError e) { exportado(false, "No se pudo compartir el PDF."); }
         }
-        @JavascriptInterface public void pdfGuardar() {
-            try { byte[] d = leerArchivo(archivoPdf()); runOnUiThread(() -> guardar(nombrePdf(), "application/pdf", d)); } catch (IOException | OutOfMemoryError e) { exportado(false, "No se pudo guardar el PDF."); }
+        @JavascriptInterface public String pdfB64() { try { return Base64.encodeToString(leerArchivo(archivoPdf()), Base64.NO_WRAP); } catch (IOException | OutOfMemoryError e) { return ""; } }
+        @JavascriptInterface public void pdfA(String destino) {
+            try { byte[] d = leerArchivo(archivoPdf()); destino(destino, nombrePdf(), "application/pdf", d); } catch (IOException | OutOfMemoryError e) { exportado(false, "No se pudo guardar el PDF."); }
         }
         /** Escáner de hojas: avisa en window.__hojas(cantidad), -1 si no está disponible. Cada hoja se pide con hoja(i), en base64. */
         @JavascriptInterface public void escanearHojas() { runOnUiThread(() -> { try { MainActivity.this.escanearHojas(); } catch (Exception e) { js("window.__hojas&&window.__hojas(-1)"); } }); }
