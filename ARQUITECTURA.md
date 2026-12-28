@@ -73,6 +73,7 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 | `prepararLetra / leerLetra(trazos, antes, id)` | escritura a mano (Letra.java, ML Kit) → `window.__letra(id, estado, candidatos)` |
 | `ultimoNombre / ultimoDatos` | último plano abierto |
 | `pc(host, clave, método, pedido, base64, id)` | pedido a Puente PC (solo `*.ts.net`) → `window.__http` |
+| `pcArchivo(host, clave, pedido, nombre, que)` | trae un archivo y lo abre con otra app, lo sube al Drive, lo comparte o lo guarda |
 | `pcTraer(host, clave, pedidos)` | trae archivos de la PC y los abre como si fueran del celular |
 | `pdfInfo()`, `pdfDibujar(hoja, x, y, ancho, alto, px, px, id)` | visor de PDF: medidas y dibujo por zonas → `window.__pdfImg` |
 | `escanearHojas()`, `hoja(i)` | escáner de Google → `window.__hojas(cantidad)` |
@@ -102,7 +103,7 @@ chequea la sintaxis de los JS, arma el APK, lo publica en *Releases* y en la ram
 ## Puente PC (`puente/`)
 
 Programa para Windows, en Go y sin dependencias. Escucha en `127.0.0.1:8765` (lo publica `tailscale serve`) y muestra su panel en `127.0.0.1:8766`, que no se publica.
-Pedidos: `GET /estado`, `GET /lista?ruta=`, `GET /archivo?ruta=`, `PUT /archivo?ruta=` (solo archivos nuevos), con `Authorization: Bearer <clave>`.
+Pedidos: `GET /estado`, `GET /lista?ruta=`, `GET /archivo?ruta=`, `PUT /archivo?ruta=` (solo archivos nuevos), `PUT /copiar?de=&a=` y `GET /copiar` (cómo va la copia), con `Authorization: Bearer <clave>`.
 Compilar: `GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o PuentePC.exe .`
 
 ## Plano con varias fotos (`lib/planofotos.js`)

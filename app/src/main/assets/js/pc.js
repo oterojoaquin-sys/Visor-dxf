@@ -27,22 +27,33 @@ let pcVez=0;
 async function pcIr(r){const v=++pcVez;pcBus='';$('pcB').value='';$('pcAv').textContent='';if(!r){pcR='';pcL={carpetas:pcDiscos.slice(),archivos:[],raiz:true};if(pcOk===false)$('pcAv').textContent=pcErr;pcLista();return}
   $('pcLi').innerHTML='<p>Abriendo…</p>';try{const j=await pcPedir(pcQ('lista',r));if(v!==pcVez)return;pcR=j.ruta||r;pcL=j;cfg.set('pcRuta',pcR);pcLista()}
   catch(e){if(v!==pcVez)return;if(e.cod===404&&pcArriba(r)!==r){pcIr(pcArriba(r));return}$('pcLi').innerHTML='';$('pcAv').textContent=e.message;pcL=null;pcBotones()}}
-const PCABRE=/\.(pdf|dxf|dwg|zip|jpe?g|png|webp|croquis)$/i;
+/* lo que abre la app; el resto (fotos, videos, Word, Excel…) se abre con la app que cada uno use en el celular */
+const PCABRE=/\.(pdf|dxf|dwg|zip|croquis)$/i,PCIMG=/\.(jpe?g|png|webp|gif|bmp|heic|tiff?)$/i,PCPLA=/\.(jpe?g|png|webp|dxf|dwg|zip)$/i;
 function pcLista(){if(!pcL)return;const q=pcBus.toLowerCase(),va=n=>!q||n.toLowerCase().includes(q),P=pcPide,ext=P&&P.ext;
   /* camino: cada tramo se puede tocar */
   const T=[];for(let r=pcR;r;r=pcArriba(r))T.unshift(r);$('pcCa').innerHTML=`<button data-r="">Discos</button>`+T.map(r=>`<button data-r="${esc(r)}">${esc(pcRaiz(r)?r.replace(/[\\/]$/,'')||r:r.split(/[\\/]/).filter(Boolean).pop())}</button>`).join('');$('pcCa').scrollLeft=9999;
   const C=pcL.carpetas.filter(va),F=P&&P.tipo!=='archivo'?[]:pcL.archivos.filter(a=>va(a.n)&&(!ext||ext.test(a.n)));
   $('pcLi').innerHTML=C.slice(0,800).map(n=>`<button class="ca" data-r="${esc(pcL.raiz?n:pcUne(pcR,n))}">${IC.ca}<span>${esc(pcL.raiz?'Disco '+n.replace(/[:\\/]+$/,''):n)}</span></button>`).join('')+
-    F.slice(0,800).map(a=>`<button class="ar${P||PCABRE.test(a.n)?'':' no'}" data-a="${esc(a.n)}">${IC.ar}<span>${esc(a.n)}<small>${pcTam(a.t)} · ${new Date(a.m).toLocaleDateString('es-AR')}</small></span></button>`).join('')||`<p>${q?'Nada con ese nombre acá.':'Carpeta vacía.'}</p>`;pcBotones()}
-const IC={ca:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 3h10v10H3z"/></svg>',ar:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>'};
+    F.slice(0,800).map(a=>`<div class="fi"><button class="ar" data-a="${esc(a.n)}">${PCIMG.test(a.n)?IC.im:IC.ar}<span>${esc(a.n)}<small>${pcTam(a.t)} · ${new Date(a.m).toLocaleDateString('es-AR')}</small></span></button>${P?'':`<button class="ma" data-m="${esc(a.n)}" aria-label="Opciones de ${esc(a.n)}">···</button>`}</div>`).join('')||`<p>${q?'Nada con ese nombre acá.':'Carpeta vacía.'}</p>`;pcBotones()}
+const IC={im:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M16 9h.01"/></svg>',ca:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 3h10v10H3z"/></svg>',ar:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg>'};
 function pcBotones(){const P=pcPide;$('pcEl').hidden=!P;if(!P)return;$('pcOkB').hidden=P.tipo==='archivo';$('pcOkB').disabled=!pcR||!pcL;$('pcOkB').textContent=P.ok||'Elegir esta carpeta'}
 $('pcCa').onclick=e=>{const b=e.target.closest('button');if(b)pcIr(b.dataset.r)};
 $('pcB').oninput=e=>{pcBus=e.target.value.trim();pcLista()};
 $('pcLi').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r!==undefined){pcIr(b.dataset.r);return}const n=b.dataset.a,r=pcUne(pcR,n);
-  if(pcPide){pcFin(r);return}if(!PCABRE.test(n)){$('pcAv').textContent='Ese tipo de archivo no se abre en la app.';return}
-  /* con una foto georreferenciada viene su archivo de ubicación */
-  const L=[[pcQ('archivo',r),n]],m=/^(.*)\.(jpe?g|png|webp)$/i.exec(n);if(m){const w=pcL.archivos.find(a=>new RegExp('\\.(jgw|pgw|wld)$','i').test(a.n)&&a.n.replace(/\.[^.]+$/,'').toLowerCase()===m[1].toLowerCase());if(w)L.unshift([pcQ('archivo',pcUne(pcR,w.n)),w.n])}
-  $('pcAv').textContent='Trayendo '+n+'…';Android.pcTraer(pcCfg.h,pcCfg.k,JSON.stringify(L))};
+  if(b.dataset.m){pcMenu(b.dataset.m);return}if(pcPide){pcFin(r);return}if(PCABRE.test(n))pcAlVisor(n);else pcTrae(n,'ver')};
+/* abrir en la app. Con una foto georreferenciada viene su archivo de ubicación */
+function pcAlVisor(n){const L=[[pcQ('archivo',pcUne(pcR,n)),n]],m=/^(.*)\.(jpe?g|png|webp)$/i.exec(n);if(m){const w=pcL.archivos.find(a=>/\.(jgw|pgw|wld)$/i.test(a.n)&&a.n.replace(/\.[^.]+$/,'').toLowerCase()===m[1].toLowerCase());if(w)L.unshift([pcQ('archivo',pcUne(pcR,w.n)),w.n])}
+  $('pcAv').textContent='Trayendo '+n+'…';Android.pcTraer(pcCfg.h,pcCfg.k,JSON.stringify(L))}
+/* traerlo y pasárselo a otra app: ver (lector de imágenes, Word…), drive, compartir, o cel para guardarlo */
+function pcTrae(n,que){if(!(window.Android&&Android.pcArchivo)){$('pcAv').textContent='Esto anda en la app instalada.';return}$('pcAv').textContent='Trayendo '+n+'…';Android.pcArchivo(pcCfg.h,pcCfg.k,pcQ('archivo',pcUne(pcR,n)),n,que)}
+window.__pcArch=(ok,m)=>{$('pcAv').textContent=m||'';if(ok&&m)toast(m,3000)};
+let pcMn='';function pcMenu(n){pcMn=n;const a=pcL.archivos.find(a=>a.n===n),im=PCIMG.test(n);$('pcMt').textContent=n+(a?' · '+pcTam(a.t):'');$('pcMe').querySelector('[data-o=ver] span').firstChild.textContent=im?'Abrir con mi lector de imágenes':'Abrir con otra app';$('pcMe').querySelector('[data-o=visor]').hidden=!PCPLA.test(n);$('pcMd').textContent=a&&a.t>60*1048576?'Es grande y pasa por el celular: conviene copiarlo al disco G':'Elegís la cuenta y la carpeta';$('pcMe').hidden=false}
+$('pcMx').onclick=()=>$('pcMe').hidden=true;
+$('pcMe').onclick=e=>{if(e.target.id==='pcMe'){$('pcMe').hidden=true;return}const b=e.target.closest('button[data-o]');if(!b)return;const o=b.dataset.o,n=pcMn;$('pcMe').hidden=true;if(o==='visor')pcAlVisor(n);else if(o==='copiar')pcCopiar(pcUne(pcR,n),n);else pcTrae(n,o)};
+/* copiar dentro de la PC, por ejemplo a la carpeta del Drive (disco G): no gasta datos del celular */
+function pcCopiar(de,n){const vuelve=pcR,g=pcDiscos.find(d=>/^g:/i.test(d));pcElegir({t:'Copiar '+n,tipo:'carpeta',ok:'Copiar acá',r:cfg.get('pcCopia',g||''),vuelve:'pc'},async a=>{cfg.set('pcCopia',a);pcR=vuelve;const av=t=>{if(pantalla==='pc')$('pcAv').textContent=t};
+    try{await pcPedir(`/copiar?de=${encodeURIComponent(de)}&a=${encodeURIComponent(a)}`,'PUT');await pcIr(vuelve);for(let f=0;;){await new Promise(r=>setTimeout(r,900));let c;try{c=await pcPedir('/copiar');f=0}catch(e){if(++f>4)throw new Error('Se perdió la conexión. La copia sigue en la PC.');continue}if(!c.fin){av(`Copiando ${n}: ${c.total?Math.floor(c.hecho/c.total*100):0} %`);continue}if(c.motivo)throw new Error('No se pudo copiar: '+c.motivo+'.');av('');toast(`Copiado ${n}`,3500);break}}
+    catch(e){await pcIr(vuelve);av(e.cod===409?'Ya hay un archivo con ese nombre en esa carpeta.':e.cod===423?'Hay otra copia en curso: esperá a que termine.':e.cod===404&&!/carpeta|archivo/.test(e.message)?'Para copiar hace falta el Puente PC 1.2.':e.message)}})}
 /* pedir una carpeta o un archivo de la PC desde otra pantalla: P = {t:título, tipo:'carpeta'|'archivo', ext, r:ruta inicial, vuelve, ok} */
 function pcElegir(P,cb){pcPide={...P,cb};irA('pc')}
 function pcFin(r){const P=pcPide;pcPide=null;irA(P.vuelve);if(r!==null)P.cb(r)}

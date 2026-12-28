@@ -52,7 +52,7 @@ function posActivar(on){posOn=on;fix0=true;pos=null;llego=false;rec={st:'',m:''}
   pintarFuente();actualizarEstado();actualizarNav();req()}
 
 /* ---------- franja de estado y replanteo ---------- */
-function actualizarEstado(){if(pantalla==='br')brCoord();const e=$('est');if(!posOn){e.hidden=true;return}e.hidden=false;
+function actualizarEstado(){if(!$('br').hidden)brCoord();const e=$('est');if(!posOn){e.hidden=true;return}e.hidden=false;
   const q=$('estQ'),t=$('estTx');
   if(!pos||pos.q===0){q.textContent=fuente==='cel'?'GPS':'RTK';q.style.background='#7a7a76';
     t.textContent=rec.m||(fuente==='cel'?'Buscando señal del GPS…':rec.st==='conectando'?'Conectando con el receptor…':'Esperando posición del receptor…');return}

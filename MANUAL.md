@@ -39,6 +39,12 @@ Lo que no confirmaste queda a ojo: ahí valen las cotas escritas.
 
 Muestra los discos de tu PC siempre que esté prendida, estés donde estés. Tocá un plano (DXF, DWG, ZIP), una foto o un `.croquis` y se abre en la app. En el croquis, **Guardar o compartir → Guardar en la PC** deja el archivo en la carpeta que elijas.
 
+Las fotos se abren con el lector de imágenes del celular, y los Word, Excel o videos con la app que uses para eso. Tocando **···** al lado de un archivo podés:
+
+- **Subir al Drive:** se abre la app de Drive y elegís cuenta y carpeta. El archivo pasa por el celular.
+- **Copiar a otra carpeta de la PC:** si elegís el disco G, queda en tu Drive sin gastar datos del celular. Es lo mejor para archivos grandes. Hace falta Puente PC 1.2.
+- **Guardar en el celular**, **Compartir** o **Poner en el visor de planos** (para una foto georreferenciada).
+
 **Vincular (una sola vez):**
 
 1. En la PC, instalá Tailscale (<https://tailscale.com/download/windows>) y entrá con tu cuenta.

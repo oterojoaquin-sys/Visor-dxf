@@ -1,6 +1,8 @@
 # Cambios
 
 ## 3.3
+- PC: las fotos se abren con el lector de imágenes del celular; Word, Excel, videos y otros, con la app que corresponda. En cada archivo, **···** permite subirlo al Drive, copiarlo a otra carpeta de la PC o al disco G, guardarlo en el celular, compartirlo o ponerlo en el visor de planos.
+- Puente PC 1.2: copia archivos dentro de la PC y muestra más tipos.
 - Brújula y GPS: rumbo respecto del norte verdadero, magnético o de cuadrícula, con nivel de burbuja y aviso de metal cerca. Latitud y longitud, coordenadas planas, copiar, compartir, ver en el mapa y guardar punto. Rumbo y distancia entre dos puntos.
 
 ## 3.2

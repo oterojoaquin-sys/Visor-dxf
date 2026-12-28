@@ -4,6 +4,7 @@
 //   - Escucha solo dentro de la PC (127.0.0.1). Al celular llega por Tailscale: una red privada y cifrada entre
 //     los equipos de la misma cuenta. No queda nada abierto a internet.
 //   - Pide una clave en cada pedido.
+//   - Puede copiar un archivo a otra carpeta de la PC (por ejemplo, al disco de Google Drive), siempre como archivo nuevo.
 //   - No borra, no reemplaza y no ejecuta nada. No muestra carpetas del sistema ni archivos de otros tipos.
 package main
 
@@ -27,7 +28,7 @@ import (
 )
 
 const (
-	version     = "1.1"
+	version     = "1.2"
 	dirApp      = "127.0.0.1:8765" // lo que publica Tailscale
 	dirPanel    = "127.0.0.1:8766" // panel: solo desde esta PC, no se publica
 	maxSubida   = 64 << 20
@@ -50,7 +51,7 @@ var (
 )
 
 // tipos de archivo que se pueden ver y abrir, y los que se pueden guardar
-var leibles = conj(".dxf .dwg .zip .jpg .jpeg .png .webp .jgw .pgw .wld .tfw .csv .txt .pdf .croquis .kml .prj .obs .rnx .nav .las .laz .tif .tiff")
+var leibles = conj(".dxf .dwg .zip .jpg .jpeg .png .webp .jgw .pgw .wld .tfw .csv .txt .pdf .croquis .kml .prj .obs .rnx .nav .las .laz .tif .tiff .gif .bmp .heic .mp4 .mov .doc .docx .xls .xlsx .ppt .pptx .odt .ods .rtf .rar .7z .kmz .shp .shx .dbf .cpg .bin .mrk .nmea .p4d .ctb .rw5 .dat .json .gpkg")
 var guardables = conj(".dxf .png .croquis .csv .kml .txt .pdf")
 
 // carpetas que nunca se muestran
@@ -319,11 +320,118 @@ func archivoH(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+/* ---------- copiar dentro de la PC ---------- */
+
+// una copia por vez; el celular pregunta cómo va, y sigue aunque se corte la conexión
+type copia struct {
+	N     string `json:"n"`
+	Hecho int64  `json:"hecho"`
+	Total int64  `json:"total"`
+	Fin   bool   `json:"fin"`
+	Error string `json:"error"`
+}
+
+var (
+	copiaMu sync.Mutex
+	copiaA  = copia{Fin: true}
+)
+
+type cuenta struct{}
+
+func (cuenta) Write(b []byte) (int, error) {
+	copiaMu.Lock()
+	copiaA.Hecho += int64(len(b))
+	copiaMu.Unlock()
+	return len(b), nil
+}
+
+func copiar(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodGet {
+		copiaMu.Lock()
+		c := copiaA
+		copiaMu.Unlock()
+		// el motivo va en "motivo": "error" es para los pedidos que fallan
+		responder(w, 200, map[string]any{"n": c.N, "hecho": c.Hecho, "total": c.Total, "fin": c.Fin, "motivo": c.Error})
+		return
+	}
+	if r.Method != http.MethodPut {
+		falla(w, 405, "no permitido")
+		return
+	}
+	de, e := validarReal(r.URL.Query().Get("de"))
+	if e != nil || !leibles[strings.ToLower(filepath.Ext(de))] {
+		falla(w, 404, "no se puede abrir ese archivo")
+		return
+	}
+	dir, e := validarReal(r.URL.Query().Get("a"))
+	if e != nil {
+		falla(w, 404, "no existe esa carpeta")
+		return
+	}
+	if i, e := os.Stat(dir); e != nil || !i.IsDir() {
+		falla(w, 404, "no existe esa carpeta")
+		return
+	}
+	f, e := os.Open(de)
+	if e != nil {
+		falla(w, 404, "no se puede abrir ese archivo")
+		return
+	}
+	i, e := f.Stat()
+	if e != nil || !i.Mode().IsRegular() {
+		f.Close()
+		falla(w, 404, "no se puede abrir ese archivo")
+		return
+	}
+	copiaMu.Lock()
+	if !copiaA.Fin {
+		copiaMu.Unlock()
+		f.Close()
+		falla(w, 423, "ya hay una copia en curso")
+		return
+	}
+	a := filepath.Join(dir, filepath.Base(de))
+	g, e := os.OpenFile(a, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644) // nunca reemplaza
+	if e != nil {
+		copiaMu.Unlock()
+		f.Close()
+		if os.IsExist(e) {
+			falla(w, 409, "ya hay un archivo con ese nombre")
+		} else {
+			falla(w, 500, "no se pudo guardar en esa carpeta")
+		}
+		return
+	}
+	copiaA = copia{N: filepath.Base(de), Total: i.Size()}
+	copiaMu.Unlock()
+	go func() {
+		defer f.Close()
+		n, e := io.Copy(io.MultiWriter(g, cuenta{}), f)
+		if c := g.Close(); e == nil {
+			e = c
+		}
+		if e == nil && n != i.Size() {
+			e = io.ErrUnexpectedEOF
+		}
+		if e != nil {
+			_ = os.Remove(a) // solo la copia incompleta que se acaba de crear
+		}
+		copiaMu.Lock()
+		copiaA.Fin = true
+		if e != nil {
+			copiaA.Error = "se cortó la copia: puede faltar espacio"
+		}
+		copiaMu.Unlock()
+	}()
+	responder(w, 202, map[string]string{"ruta": a})
+}
+
 func rutasApp() http.Handler {
 	m := http.NewServeMux()
 	m.HandleFunc("/estado", conClave(estado))
 	m.HandleFunc("/lista", conClave(listar))
 	m.HandleFunc("/archivo", conClave(archivoH))
+	m.HandleFunc("/copiar", conClave(copiar))
 	return m
 }
 

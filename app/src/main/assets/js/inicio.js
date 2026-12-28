@@ -14,7 +14,7 @@ document.querySelectorAll('[data-inicio]').forEach(b=>b.onclick=()=>irA('inicio'
 /* botón Atrás de Android: devuelve true si había algo para cerrar */
 window.__atras=()=>{if(!$('gd').hidden){$('gd').hidden=true;return true}if(!$('coM').hidden){$('coM').hidden=true;return true}if(!$('waM').hidden){$('waM').hidden=true;return true}
   if(pantalla==='cq'){if(!$('cqPed').hidden)cqPedFin(false);else if(!$('cqFo').hidden)$('cqFo').hidden=true;else if(!$('cqFm').hidden)$('cqFm').hidden=true;else if(!$('cqM').hidden)cqMenu(false);else if(cqAct){cqConfirmar();cqAct=null;cqPintarTodo()}else irA('inicio');return true}
-  if(pantalla==='pc'){pcAtras();return true}
+  if(pantalla==='pc'){if(!$('pcMe').hidden)$('pcMe').hidden=true;else pcAtras();return true}
   if(pantalla==='pdf'){const v=pdVuelve;pdVuelve='inicio';irA(v);return true}
   if(pantalla==='es'){esAtras();return true}
   if(pantalla==='br'){irA('inicio');return true}

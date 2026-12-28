@@ -287,7 +287,8 @@ public class MainActivity extends Activity {
         if (l.endsWith(".png")) return "image/png";
         if (l.endsWith(".webp")) return "image/webp";
         if (l.endsWith(".txt")) return "text/plain";
-        return "application/octet-stream";
+        String m = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(l.substring(l.lastIndexOf('.') + 1));
+        return m != null ? m : "application/octet-stream";
     }
 
     private static String limpio(String n) {
@@ -347,14 +348,14 @@ public class MainActivity extends Activity {
     }
 
     private void destino(String d, String nombre, String mime, byte[] datos) {
-        if ("cel".equals(d) && Build.VERSION.SDK_INT >= 29) aDescargas(nombre, mime, datos);
+        if ("cel".equals(d) && Build.VERSION.SDK_INT >= 29) aDescargas(nombre, mime, new java.io.ByteArrayInputStream(datos));
         else if ("drive".equals(d)) runOnUiThread(() -> aDrive(nombre, mime, datos));
         else runOnUiThread(() -> guardar(nombre, mime, datos));
     }
 
     /** Si ya hay un archivo con ese nombre, Android le agrega un número: nunca se reemplaza. */
     @android.annotation.TargetApi(29)
-    private void aDescargas(String nombre, String mime, byte[] datos) {
+    private void aDescargas(String nombre, String mime, InputStream datos) {
         android.content.ContentValues v = new android.content.ContentValues();
         v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, limpio(nombre));
         v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
@@ -364,7 +365,7 @@ public class MainActivity extends Activity {
         try {
             u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
             if (u == null) throw new IOException();
-            try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(datos); }
+            try (OutputStream o = getContentResolver().openOutputStream(u)) { Fotos.copiar(datos, o); }
             v.clear();
             v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
             getContentResolver().update(u, v, null, null);
@@ -729,6 +730,69 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    /** Trae un archivo de la PC, de cualquier tamaño, y se lo pasa a otra app o lo guarda. que: ver | drive | compartir | cel */
+    private void pcArchivo(String host, String clave, String pedido, String nombre, String que) {
+        new Thread(() -> {
+            File f = null;
+            try {
+                File[] viejos = Archivos.carpeta(this).listFiles();
+                if (viejos != null) for (File v : viejos) if (System.currentTimeMillis() - v.lastModified() > 86400000L) v.delete();
+                f = new File(Archivos.carpeta(this), limpio(nombre));
+                HttpURLConnection c = pcAbrir(host, clave, "GET", pedido);
+                if (c.getResponseCode() != 200) throw new IOException();
+                long total = c.getContentLengthLong(), va = 0, t0 = 0;
+                if (total > Archivos.carpeta(this).getUsableSpace() - (50L << 20)) { c.disconnect(); pcAviso(false, "No entra en el celular: falta espacio."); return; }
+                try (InputStream in = c.getInputStream(); OutputStream o = new FileOutputStream(f)) {
+                    byte[] b = new byte[65536];
+                    for (int n; (n = in.read(b)) > 0; ) {
+                        o.write(b, 0, n);
+                        va += n;
+                        long t = android.os.SystemClock.elapsedRealtime();
+                        if (total > (4 << 20) && t - t0 > 500) { t0 = t; pcAviso(false, "Trayendo " + nombre + ": " + va * 100 / total + " %"); }
+                    }
+                }
+                c.disconnect();
+                if (total >= 0 && va != total) throw new IOException();
+            } catch (Exception e) {
+                if (f != null) f.delete();
+                pcAviso(false, "No se pudo traer " + nombre + " de la PC.");
+                return;
+            }
+            final File g = f;
+            final String mime = mimeDe(nombre);
+            if ("cel".equals(que) && Build.VERSION.SDK_INT >= 29) {
+                try (InputStream in = new java.io.FileInputStream(g)) { aDescargas(nombre, mime, in); } catch (IOException e) { exportado(false, "No se pudo guardar en el celular."); }
+                g.delete();
+                pcAviso(false, "");
+                return;
+            }
+            runOnUiThread(() -> {
+                pcAviso(false, "");
+                Uri u = Archivos.uri(g);
+                if ("ver".equals(que)) {
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(u, mime);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    try { startActivity(i); } catch (Exception e) { pcAviso(false, "No hay una app en el celular para abrir " + nombre + "."); }
+                    return;
+                }
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType(mime);
+                i.putExtra(Intent.EXTRA_STREAM, u);
+                i.putExtra(Intent.EXTRA_SUBJECT, nombre);
+                i.putExtra(Intent.EXTRA_TITLE, nombre);
+                i.setClipData(ClipData.newRawUri(nombre, u));
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    if ("drive".equals(que)) startActivity(i.setPackage("com.google.android.apps.docs"));
+                    else startActivity(Intent.createChooser(i, "Compartir " + nombre));
+                } catch (Exception e) { pcAviso(false, "drive".equals(que) ? "Falta la app de Google Drive en este celular." : "No se pudo compartir."); }
+            });
+        }).start();
+    }
+
+    private void pcAviso(boolean ok, String m) { js("window.__pcArch&&window.__pcArch(" + ok + "," + JSONObject.quote(m) + ")"); }
+
     /** Escritorio remoto de Chrome: para ver y manejar la pantalla de la PC. */
     private void verPantallaPc() {
         Intent i = getPackageManager().getLaunchIntentForPackage("com.google.chromeremotedesktop");
@@ -1079,6 +1143,7 @@ public class MainActivity extends Activity {
         /** PC vinculada */
         @JavascriptInterface public void pc(String host, String clave, String metodo, String pedido, String cuerpo64, String id) { pcPedir(host, clave, metodo, pedido, cuerpo64, id); }
         @JavascriptInterface public void pcTraer(String host, String clave, String pedidos) { MainActivity.this.pcTraer(host, clave, pedidos); }
+        @JavascriptInterface public void pcArchivo(String host, String clave, String pedido, String nombre, String que) { MainActivity.this.pcArchivo(host, clave, pedido, nombre, que); }
         @JavascriptInterface public void pcPantalla() { runOnUiThread(MainActivity.this::verPantallaPc); }
         @JavascriptInterface public void abrirTailscale() {
             runOnUiThread(() -> {
