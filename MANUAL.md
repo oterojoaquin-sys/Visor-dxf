@@ -50,6 +50,14 @@ La PC tiene que estar prendida, con tu sesión de Windows iniciada y sin suspend
 
 **Ver la pantalla** abre el Escritorio Remoto de Chrome, que se configura aparte en <https://remotedesktop.google.com/access>.
 
+### Brújula y GPS
+
+- **Brújula:** apoyá el celular plano (la burbuja al centro) o paralo y mirá hacia donde apunta la cámara. Elegí norte **verdadero**, **magnético** o de **cuadrícula** (la del sistema elegido en Posición). **Fijar la lectura** la congela.
+- **Coordenadas:** latitud y longitud en grados, minutos y segundos o decimales, más X e Y del sistema elegido. Usa el GPS del celular o el receptor RTK, según lo elegido en Posición.
+- **Rumbo entre dos puntos:** marcá A y B con el GPS o elegí dos puntos medidos. Da distancia, azimut verdadero y azimut de cuadrícula, con el error que surge de la precisión de los puntos.
+
+La brújula de un celular puede errar varios grados y el metal la desvía: sirve para orientarse, no para medir ángulos. Para un rumbo de trabajo usá dos puntos medidos con RTK.
+
 ### Escáner
 
 **Hoja A4:** abre la cámara, recorta y endereza sola cada hoja. Se pueden sumar varias en un PDF. La primera vez, Google baja el escáner y hace falta internet.

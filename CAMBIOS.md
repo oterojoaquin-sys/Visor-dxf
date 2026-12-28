@@ -1,5 +1,8 @@
 # Cambios
 
+## 3.3
+- Brújula y GPS: rumbo respecto del norte verdadero, magnético o de cuadrícula, con nivel de burbuja y aviso de metal cerca. Latitud y longitud, coordenadas planas, copiar, compartir, ver en el mapa y guardar punto. Rumbo y distancia entre dos puntos.
+
 ## 3.2
 - Visor PDF: hojas a cualquier tamaño, zoom nítido, compartir y guardar. Abre desde "Abrir con", desde WhatsApp o Drive y desde la PC.
 - Escáner: **Hoja A4** (una o varias hojas, con el escáner de Google) o **Plano grande** (une varias fotos, endereza la hoja y genera un PDF en tamaño real).

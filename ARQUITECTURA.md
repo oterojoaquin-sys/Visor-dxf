@@ -41,6 +41,7 @@ app/src/main/
         ├── trazos.js       anotador: reconocimiento de trazos y cuentas (sin pantalla, se puede probar con node)
         ├── croquisdxf.js   anotador: croquis → DXF (AC1015, cotas DIMENSION; se puede probar con node)
         ├── croquis.js      anotador: pantalla, cotas, gestos, croquis guardados, imagen
+        ├── brujula.js      brújula, coordenadas y rumbo entre dos puntos
         ├── guardar.js      elegir destino: celular, Drive o PC
         ├── colores.js      color de la app
         ├── pdf.js          visor de PDF y armado de archivos PDF
@@ -75,6 +76,8 @@ Los archivos JS se cargan en ese orden y comparten variables globales.
 | `pcTraer(host, clave, pedidos)` | trae archivos de la PC y los abre como si fueran del celular |
 | `pdfInfo()`, `pdfDibujar(hoja, x, y, ancho, alto, px, px, id)` | visor de PDF: medidas y dibujo por zonas → `window.__pdfImg` |
 | `escanearHojas()`, `hoja(i)` | escáner de Google → `window.__hojas(cantidad)` |
+| `brujula(on)`, `declinacion(lat, long, h)` | sensores → `window.__bruj`; modelo magnético mundial |
+| `compartirTexto(texto)` | comparte la ubicación |
 | `askClaude(texto)` | abrir la app de Claude con un pedido escrito |
 | `pickAttachments / sendToClaude(texto)` | adjuntar fotos/PDF y mandar la devolución a la app de Claude |
 | `httpPost(url, encabezados, cuerpo, id)` | POST solo a `api.notion.com` → `window.__http` |

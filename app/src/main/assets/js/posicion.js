@@ -14,10 +14,10 @@ function nuevaPos(la,lo,o){const [E,N]=sysNow().f(la,lo);const ant=numAR(cfg.get
 function reproyectar(){if(pos){const [E,N]=sysNow().f(pos.la,pos.lo);pos.E=E;pos.N=N}if(window.arbaReproj)arbaReproj();actualizarEstado();actualizarNav();req()}
 
 /* GPS del celular */
-window.__gps=(la,lo,acc)=>{if(!posOn||fuente!=='cel')return;nuevaPos(la,lo,{acc,q:-1,src:'cel'})};
+window.__gps=(la,lo,acc,hc)=>{if(!posOn||fuente!=='cel')return;nuevaPos(la,lo,{acc,hc,q:-1,src:'cel'})};
 window.__gpsErr=m=>{rec={st:'error',m};actualizarEstado();pintarFuente()};
 function celStart(){try{if(window.Android&&Android.startGps)Android.startGps();
-  else if(navigator.geolocation)wid=navigator.geolocation.watchPosition(p=>__gps(p.coords.latitude,p.coords.longitude,p.coords.accuracy),e=>__gpsErr('GPS no disponible: '+e.message),{enableHighAccuracy:true});
+  else if(navigator.geolocation)wid=navigator.geolocation.watchPosition(p=>__gps(p.coords.latitude,p.coords.longitude,p.coords.accuracy,p.coords.altitude),e=>__gpsErr('GPS no disponible: '+e.message),{enableHighAccuracy:true});
   else __gpsErr('Este dispositivo no tiene GPS disponible.')}catch(e){__gpsErr('GPS no disponible: '+e.message)}}
 function celStop(){try{if(window.Android&&Android.stopGps)Android.stopGps();if(wid!==null)navigator.geolocation.clearWatch(wid)}catch{}wid=null}
 
@@ -52,7 +52,7 @@ function posActivar(on){posOn=on;fix0=true;pos=null;llego=false;rec={st:'',m:''}
   pintarFuente();actualizarEstado();actualizarNav();req()}
 
 /* ---------- franja de estado y replanteo ---------- */
-function actualizarEstado(){const e=$('est');if(!posOn){e.hidden=true;return}e.hidden=false;
+function actualizarEstado(){if(pantalla==='br')brCoord();const e=$('est');if(!posOn){e.hidden=true;return}e.hidden=false;
   const q=$('estQ'),t=$('estTx');
   if(!pos||pos.q===0){q.textContent=fuente==='cel'?'GPS':'RTK';q.style.background='#7a7a76';
     t.textContent=rec.m||(fuente==='cel'?'Buscando señal del GPS…':rec.st==='conectando'?'Conectando con el receptor…':'Esperando posición del receptor…');return}

@@ -126,6 +126,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <button data-ir="visor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM3 15l6-6 5 5 7-8"/><path d="M9 9v12M14 14v7"/></svg><span>Visor DXF<small>Planos, RTK y replanteo</small></span></button>
     <button data-ir="es"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M3 12h18M7 7h10M7 17h10"/></svg><span>Escáner<small>Hoja A4 o plano grande</small></span></button>
     <button data-ir="pdf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM14 2v5h5M9 12h7M9 15h7M9 18h4"/></svg><span>Visor PDF<small>Ver y compartir</small></span></button>
+    <button data-ir="br"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM15.500 8.500l-2 5-5 2 2-5z"/></svg><span>Brújula y GPS<small>Coordenadas y rumbos</small></span></button>
     <button data-ir="trab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0"/></svg><span>Base de datos Notion<small>Gestión de trámites</small></span></button>
     <button data-ir="fg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M12 9v6M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></svg><span>Fotogrametría<small>Procesar vuelos en la PC</small></span></button>
     <button data-ir="pc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM9 20h6M12 16v4M8 10l3 3 5-5"/></svg><span>PC<small id="iPc">Sin vincular</small></span></button>
@@ -222,6 +223,27 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
     <div class="par"><button id="esGu">Guardar en…</button><button id="esCm" class="ok">Compartir</button></div>
   </div>
   <div class="cuadro" id="esCar" style="position:fixed" hidden><div><p id="esCt" aria-live="polite"></p><div id="esBa"><i id="esCb"></i></div><p>Puede tardar un par de minutos. No cierres la app.</p></div></div>
+</section>
+
+<section class="retro" id="br" hidden>
+  <div class="cab"><button id="brAt" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/></svg></button><div class="lcd"><b>Brújula y GPS</b><span id="brQ"></span></div></div>
+  <p id="brAv" aria-live="polite" class="av"></p>
+  <div class="col">
+    <canvas id="brC" aria-label="Brújula con nivel de burbuja"></canvas>
+    <div class="lcd" id="brL"><div id="brGr">---</div><div><div id="brCa"></div><small id="brNo"></small></div></div>
+    <div id="brRe" class="ops"><button data-r="v">Verdadero</button><button data-r="m">Magnético</button><button data-r="c">Cuadrícula</button></div>
+    <button id="brFi">Fijar la lectura</button>
+    <h2>Coordenadas</h2>
+    <div class="lcd" id="brK"><small>Latitud</small><b id="brLa">---</b><small>Longitud</small><b id="brLo">---</b><span id="brXY"></span></div>
+    <button id="brCel" hidden>Usar el GPS del celular</button>
+    <div id="brFo" class="ops"><button data-f="gms">Grados, min., seg.</button><button data-f="dec">Decimales</button></div>
+    <div class="par"><button id="brCo">Copiar</button><button id="brSh">Compartir</button></div>
+    <div class="par"><button id="brMp">Ver en el mapa</button><button id="brGp" class="ok">Guardar punto</button></div>
+    <h2>Rumbo entre dos puntos</h2>
+    <div class="par"><button id="brMA">Marcar A acá</button><button id="brMB">Marcar B acá</button></div>
+    <div class="par"><select id="brSA" aria-label="Punto A"></select><select id="brSB" aria-label="Punto B"></select></div>
+    <p id="brRz"></p>
+  </div>
 </section>
 
 <section class="retro" id="pc" hidden>
@@ -419,6 +441,7 @@ footer{background:var(--pan);border-top:1px solid var(--line);font-size:15px;fon
 <script src="js/croquis.js"></script>
 <script src="js/pc.js"></script>
 <script src="js/guardar.js"></script>
+<script src="js/brujula.js"></script>
 <script src="js/pdf.js"></script>
 <script src="js/escaner.js"></script>
 <script src="js/fotogrametria.js"></script>

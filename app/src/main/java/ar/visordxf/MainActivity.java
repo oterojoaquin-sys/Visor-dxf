@@ -96,7 +96,7 @@ public class MainActivity extends Activity {
     private boolean gpsWanted = false;
     private final LocationListener gpsListener = new LocationListener() {
         @Override public void onLocationChanged(Location l) {
-            js(String.format(Locale.US, "window.__gps&&window.__gps(%.9f,%.9f,%.1f)", l.getLatitude(), l.getLongitude(), l.getAccuracy()));
+            js(String.format(Locale.US, "window.__gps&&window.__gps(%.9f,%.9f,%.1f,%s)", l.getLatitude(), l.getLongitude(), l.getAccuracy(), l.hasAltitude() ? String.format(Locale.US, "%.1f", l.getAltitude()) : "null"));
         }
         @Override public void onStatusChanged(String p, int s, Bundle b) { }
         @Override public void onProviderEnabled(String p) { }
@@ -516,8 +516,8 @@ public class MainActivity extends Activity {
         else js("window.__gpsErr&&window.__gpsErr('Sin permiso de ubicaci\u00f3n no se puede usar el GPS.')");
     }
 
-    @Override protected void onPause() { super.onPause(); if (lm != null) lm.removeUpdates(gpsListener); }
-    @Override protected void onResume() { super.onResume(); if (gpsWanted) startGps(); }
+    @Override protected void onPause() { super.onPause(); if (lm != null) lm.removeUpdates(gpsListener); if (sensores != null) sensores.unregisterListener(brujulaOye); }
+    @Override protected void onResume() { super.onResume(); if (gpsWanted) startGps(); if (brujulaOn) prenderBrujula(); }
     @Override protected void onDestroy() { rxClose(); super.onDestroy(); }
 
     @Override
@@ -854,6 +854,63 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    /* ======================= brújula ======================= */
+    private android.hardware.SensorManager sensores;
+    private boolean brujulaOn = false;
+    private float campo = 0;
+    private int calibracion = 3;
+    private long brujulaT = 0;
+    private final float[] mR = new float[9], mV = new float[9], mO = new float[3];
+
+    private final android.hardware.SensorEventListener brujulaOye = new android.hardware.SensorEventListener() {
+        @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) {
+            if (s.getType() == android.hardware.Sensor.TYPE_MAGNETIC_FIELD) calibracion = a;
+        }
+        @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+            float[] v = e.values;
+            if (e.sensor.getType() == android.hardware.Sensor.TYPE_MAGNETIC_FIELD) {
+                calibracion = e.accuracy;
+                campo = (float) Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+                return;
+            }
+            long t = android.os.SystemClock.elapsedRealtime();
+            if (t - brujulaT < 60) return;
+            brujulaT = t;
+            float[] q = v.length > 4 ? java.util.Arrays.copyOf(v, 4) : v;
+            android.hardware.SensorManager.getRotationMatrixFromVector(mR, q);
+            int X = android.hardware.SensorManager.AXIS_X, Y = android.hardware.SensorManager.AXIS_Y, Z = android.hardware.SensorManager.AXIS_Z, x = X, y = Y;
+            switch (getWindowManager().getDefaultDisplay().getRotation()) {
+                case android.view.Surface.ROTATION_90: x = Y; y = android.hardware.SensorManager.AXIS_MINUS_X; break;
+                case android.view.Surface.ROTATION_180: x = android.hardware.SensorManager.AXIS_MINUS_X; y = android.hardware.SensorManager.AXIS_MINUS_Y; break;
+                case android.view.Surface.ROTATION_270: x = android.hardware.SensorManager.AXIS_MINUS_Y; y = X; break;
+                default: break;
+            }
+            android.hardware.SensorManager.remapCoordinateSystem(mR, x, y, mV);
+            android.hardware.SensorManager.getOrientation(mV, mO);
+            double az = Math.toDegrees(mO[0]), pi = Math.toDegrees(mO[1]), ro = Math.toDegrees(mO[2]);
+            /* celular parado: el rumbo es hacia donde mira la cámara */
+            if (mV[7] > 0.75) az = Math.toDegrees(Math.atan2(-mV[2], -mV[5]));
+            double err = v.length > 4 && v[4] >= 0 ? Math.toDegrees(v[4]) : -1;
+            js(String.format(Locale.US, "window.__bruj&&window.__bruj(%.1f,%.1f,%.1f,%.1f,%d,%.1f)", az, pi, ro, err, calibracion, campo));
+        }
+    };
+
+    private void prenderBrujula() {
+        if (sensores == null) sensores = (android.hardware.SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        android.hardware.Sensor g = sensores.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR), m = sensores.getDefaultSensor(android.hardware.Sensor.TYPE_MAGNETIC_FIELD);
+        if (g == null || m == null) { js("window.__brujNo&&window.__brujNo()"); return; }
+        sensores.unregisterListener(brujulaOye);
+        sensores.registerListener(brujulaOye, g, android.hardware.SensorManager.SENSOR_DELAY_UI);
+        sensores.registerListener(brujulaOye, m, android.hardware.SensorManager.SENSOR_DELAY_UI);
+    }
+
+    private void compartirTexto(String t) {
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, t);
+        try { startActivity(Intent.createChooser(i, "Compartir la ubicación")); } catch (Exception e) { exportado(false, "No se pudo compartir."); }
+    }
+
     private void notifyPage() {
         if (pageReady && pendingData != null) web.evaluateJavascript("window.__check&&window.__check()", null);
         if (pageReady && pdfPendiente) web.evaluateJavascript("window.__pdfCheck&&window.__pdfCheck()", null);
@@ -990,6 +1047,14 @@ public class MainActivity extends Activity {
         /** Guardar: en Descargas/Agrimensura del celular, o en Google Drive (su app pregunta cuenta y carpeta). */
         @JavascriptInterface public void aCelular(String n, String m, String b) { destino("cel", n, m, Base64.decode(b, Base64.DEFAULT)); }
         @JavascriptInterface public void aDrive(String n, String m, String b) { destino("drive", n, m, Base64.decode(b, Base64.DEFAULT)); }
+        /** Brújula: lecturas en window.__bruj(rumbo magnético, inclinaciones, error, calibración, campo). */
+        @JavascriptInterface public void brujula(boolean on) { runOnUiThread(() -> { brujulaOn = on; if (on) prenderBrujula(); else if (sensores != null) sensores.unregisterListener(brujulaOye); }); }
+        /** Declinación (grados, + al Este) e intensidad del campo (µT) del modelo magnético mundial, hoy. */
+        @JavascriptInterface public String declinacion(double la, double lo, double h) {
+            android.hardware.GeomagneticField g = new android.hardware.GeomagneticField((float) la, (float) lo, (float) h, System.currentTimeMillis());
+            return String.format(Locale.US, "{\"d\":%.3f,\"f\":%.2f}", g.getDeclination(), g.getFieldStrength() / 1000);
+        }
+        @JavascriptInterface public void compartirTexto(String t) { runOnUiThread(() -> MainActivity.this.compartirTexto(t)); }
         /** Visor de PDF */
         @JavascriptInterface public boolean pdfPendiente() { boolean p = pdfPendiente; pdfPendiente = false; return p; }
         @JavascriptInterface public boolean pdfHay() { return archivoPdf().exists(); }

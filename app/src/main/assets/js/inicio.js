@@ -1,6 +1,6 @@
 /* Herramientas de agrimensura · Otero — Pantalla de inicio y botón Atrás */
-const PANT=['inicio','cq','fg','pc','pdf','es'];let pantalla='inicio';
-function irA(p){pantalla=p;for(const x of PANT)$(x).hidden=x!==p;if(p!=='pc')pcPide=null;if(p==='cq')abrirCroquis();else if(p==='inicio'){reloj();pcEstado()}else if(p==='pc')pcPantalla();else if(p==='pdf')pdPantalla();else if(p==='es')esPantalla();else if(p==='fg'){if(fgA&&!$('fgE2').hidden)fgFicha();else fgLista()}else{resize();setTimeout(planoInicial,30)}}
+const PANT=['inicio','cq','fg','pc','pdf','es','br'];let pantalla='inicio';
+function irA(p){if(pantalla==='br'&&p!=='br')brSalir();pantalla=p;for(const x of PANT)$(x).hidden=x!==p;if(p!=='pc')pcPide=null;if(p==='cq')abrirCroquis();else if(p==='inicio'){reloj();pcEstado()}else if(p==='pc')pcPantalla();else if(p==='pdf')pdPantalla();else if(p==='es')esPantalla();else if(p==='br')brPantalla();else if(p==='fg'){if(fgA&&!$('fgE2').hidden)fgFicha();else fgLista()}else{resize();setTimeout(planoInicial,30)}}
 function reloj(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('iHo').innerHTML=s7Html(z(d.getHours())+':'+z(d.getMinutes()));const f=d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});$('iFe').textContent=f[0].toUpperCase()+f.slice(1)}
 setInterval(()=>{if(pantalla==='inicio')reloj()},15000);
 $('inicio').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.ir)return;const a=b.dataset.ir;
@@ -17,6 +17,7 @@ window.__atras=()=>{if(!$('gd').hidden){$('gd').hidden=true;return true}if(!$('c
   if(pantalla==='pc'){pcAtras();return true}
   if(pantalla==='pdf'){const v=pdVuelve;pdVuelve='inicio';irA(v);return true}
   if(pantalla==='es'){esAtras();return true}
+  if(pantalla==='br'){irA('inicio');return true}
   if(pantalla==='fg'){if(!$('fgVer').hidden)$('fgVer').hidden=true;else if(fgA)fgLista();else irA('inicio');return true}
   if(pantalla==='visor'){if(document.querySelector('.hoja.open'))cerrarHojas();else irA('inicio');return true}
   return false};
